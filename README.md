@@ -47,18 +47,18 @@ Se utiliza para exportación de carne argentina, frutas del Alto Valle o product
 
 La terminal trabaja bajo una tarifa base diaria de `$10.000`, un costo por peso de `$1.500` por tonelada y un límite máximo de `30` toneladas por contenedor.
 
-- Un **contenedor estándar `"DRY-01"`** con tara `2` tn y carga `18` tn:
+- Un **contenedor estándar `"DRY-001"`** con tara `2` tn y carga `18` tn:
   - tiene un peso total de **20 tn**: `2 + 18`.
   - tiene un costo diario de **$40.000**: `10.000 + (20 * 1.500)`.
-- Un **contenedor estándar vacío `"DRY-VACIO"`** creado mediante el método de fábrica:
+- Un **contenedor estándar vacío `"DRY-002"`** creado mediante el método de fábrica:
   - tiene un peso total de **2 tn**: `2.0 + 0`.
   - tiene un costo diario de **$13.000**: `10.000 + (2 * 1.500)`.
-- Un **contenedor estándar sobrecargado `"DRY-EXCESO"`** con tara `3` tn y carga `28` tn:
+- Un **contenedor estándar sobrecargado `"DRY-003"`** con tara `3` tn y carga `28` tn:
   - no puede crearse, ya que su peso total (`31` tn) supera el máximo permitido de `30` tn.
-- Un **contenedor reefer `"REF-01"`** (frutas) con tara `3` tn, carga `17` tn, temperatura objetivo `4.0°C` y consumo `10` kW/h:
+- Un **contenedor reefer `"REF-001"`** (frutas) con tara `3` tn, carga `17` tn, temperatura objetivo `4.0°C` y consumo `10` kW/h:
   - tiene un peso total de **20 tn**: `3 + 17`.
   - tiene un costo diario de **$44.000**: `10.000 + (20 * 1.500) + (10 * 400)`.
-- Un **contenedor reefer `"REF-02"`** (carne congelada) con tara `3` tn, carga `17` tn, temperatura objetivo `-18.0°C` y consumo `15` kW/h:
+- Un **contenedor reefer `"REF-002"`** (carne congelada) con tara `3` tn, carga `17` tn, temperatura objetivo `-18.0°C` y consumo `15` kW/h:
   - tiene un peso total de **20 tn**: `3 + 17`.
   - tiene un costo diario de **$51.000**: `10.000 + (20 * 1.500) + (15 * 400) + 5.000`.
 
@@ -122,20 +122,20 @@ Se utilizan los contenedores del punto anterior (**`"DRY-01"`** de 20 tn, **`"RE
 Probar la siguiente secuencia sobre el **Camión con Semirremolque** (capacidad máxima: `2` contenedores y `45` tn, sin refrigeración):
 
 1. Viaja vacío `100` km a Zárate. Su costo de traslado es **$120.000**: `100 * (1.200 + 50 * 0)`.
-2. Intenta cargar **`"REF-01"`**. No puede (lanza excepción de carga incompatible, porque no admite contenedores refrigerados).
-3. Carga **`"DRY-01"`** (`20` tn). Puede. Su costo de traslado para `100` km pasa a ser **$220.000**: `100 * (1.200 + 50 * 20)`.
-4. Carga **`"DRY-02"`** (`10` tn). Puede (lleva `2` contenedores y `30` tn). Su costo de traslado para `100` km pasa a ser **$270.000**: `100 * (1.200 + 50 * 30)`.
+2. Intenta cargar **`"REF-001"`**. No puede (lanza excepción de carga incompatible, porque no admite contenedores refrigerados).
+3. Carga **`"DRY-001"`** (`20` tn). Puede. Su costo de traslado para `100` km pasa a ser **$220.000**: `100 * (1.200 + 50 * 20)`.
+4. Carga **`"DRY-002"`** (`10` tn). Puede (lleva `2` contenedores y `30` tn). Su costo de traslado para `100` km pasa a ser **$270.000**: `100 * (1.200 + 50 * 30)`.
 5. Intenta cargar **`"DRY-VACIO"`** (`2` tn). No puede (lanza excepción de capacidad excedida, porque ya alcanzó el límite de `2` contenedores).
 
 Probar la siguiente secuencia sobre el **Camión Bitren Refrigerado** (capacidad máxima: `3` contenedores y `60` tn, con refrigeración):
 
-1. Carga **`"DRY-01"`** (`20` tn). Puede. Como no lleva carga refrigerada, su costo de traslado para `100` km es **$260.000**: `100 * (1.800 + 40 * 20)`.
-2. Carga **`"REF-01"`** (`20` tn). Puede (acumula `40` tn). Ahora sí aplica el cargo fijo por generador activo, por lo que su costo de traslado para `100` km pasa a ser **$355.000**: `100 * (1.800 + 40 * 40) + 15.000`.
-3. Intenta cargar **`"REF-02"`** (`20` tn) y otro contenedor adicional **`"DRY-02"`** (`10` tn): **`"REF-02"`** entra justo (`60` tn y `3` contenedores), pero **`"DRY-02"`** es rechazado por exceso de capacidad.
+1. Carga **`"DRY-001"`** (`20` tn). Puede. Como no lleva carga refrigerada, su costo de traslado para `100` km es **$260.000**: `100 * (1.800 + 40 * 20)`.
+2. Carga **`"REF-001"`** (`20` tn). Puede (acumula `40` tn). Ahora sí aplica el cargo fijo por generador activo, por lo que su costo de traslado para `100` km pasa a ser **$355.000**: `100 * (1.800 + 40 * 40) + 15.000`.
+3. Intenta cargar **`"REF-002"`** (`20` tn) y otro contenedor adicional **`"DRY-02"`** (`10` tn): **`"REF-02"`** entra justo (`60` tn y `3` contenedores), pero **`"DRY-02"`** es rechazado por exceso de capacidad.
 
 Probar sobre la **Barcaza Fluvial** (capacidad máxima: `500` tn, sin límite de contenedores):
 
-1. Carga **`"DRY-01"`** (`20` tn) y **`"REF-02"`** (`20` tn). Puede (peso total `40` tn).
+1. Carga **`"DRY-001"`** (`20` tn) y **`"REF-002"`** (`20` tn). Puede (peso total `40` tn).
 2. Calcula el costo de traslado a Rosario (`300` km), que resulta en **$170.800**: `80.000 + (300 * 300) + (40 * 20)`.
 3. Si se consulta un traslado de distancia `0` km en cualquiera de las unidades, el costo es **$0** (o solo la tarifa base fija en el caso de la barcaza si corresponde, verificar regla definida), y ante una distancia negativa se lanza una excepción.
 
@@ -157,18 +157,18 @@ Toda unidad puede ser enviada a **taller de mantenimiento**, lo que restablece s
 
 #### Escenario de prueba etapa 3
 
-Se utiliza un **Camión con Semirremolque** nuevo (en estado **Operativo**, capacidad nominal `45` tn) y dos contenedores estándar: **`"DRY-01"`** (`20` tn) y **`"DRY-PESADO"`** (tara `3` tn, carga `17` tn $\rightarrow$ `20` tn; sumados totalizan `40` tn).
+Se utiliza un **Camión con Semirremolque** nuevo (en estado **Operativo**, capacidad nominal `45` tn) y dos contenedores estándar: **`"DRY-001"`** (`20` tn) y **`"DRY-004"`** (tara `3` tn, carga `17` tn $\rightarrow$ `20` tn; sumados totalizan `40` tn).
 
 Probar la siguiente secuencia de operaciones y viajes:
 
-1. Se cargan **`"DRY-01"`** y **`"DRY-PESADO"`** (`40` tn en total). El camión realiza un viaje corto de `200` km a Campana. Puede. Su costo es **$640.000**: `200 * (1.200 + 50 * 40)`. Como la distancia no supera los `300` km, no suma desgaste y sigue **Operativo**.
+1. Se cargan **`"DRY-001"`** y **`"DRY-004"`** (`40` tn en total). El camión realiza un viaje corto de `200` km a Campana. Puede. Su costo es **$640.000**: `200 * (1.200 + 50 * 40)`. Como la distancia no supera los `300` km, no suma desgaste y sigue **Operativo**.
 2. Realiza un viaje largo de `400` km a Rosario. Puede. Acumula **1 viaje largo** de desgaste, sigue **Operativo**.
 3. Realiza un segundo viaje largo de `350` km. Acumula **2 viajes largos**, sigue **Operativo**.
 4. Realiza un tercer viaje largo de `500` km. Al llegar a **3 viajes largos**, el camión pasa automáticamente a estado **Requiere Revisión**.
 5. Estando en **Requiere Revisión**, su capacidad máxima se reduce al 70% de `45` tn, es decir, **31.5 tn**. Como actualmente lleva `40` tn encima, intenta iniciar un viaje de `100` km y **no puede** (lanza excepción por superar la capacidad reducida).
-6. Se descarga **`"DRY-PESADO"`**, quedando con **`"DRY-01"`** (`20` tn $\le 31.5$ tn). Ahora intenta realizar un viaje de `100` km y **puede**. Debido al recargo del 15% por ineficiencia mecánica, el costo del traslado pasa a ser **$253.000**: `(100 * (1.200 + 50 * 20)) * 1.15`. Lleva **1 viaje** en revisión.
+6. Se descarga **`"DRY-004"`**, quedando con **`"DRY-001"`** (`20` tn $\le 31.5$ tn). Ahora intenta realizar un viaje de `100` km y **puede**. Debido al recargo del 15% por ineficiencia mecánica, el costo del traslado pasa a ser **$253.000**: `(100 * (1.200 + 50 * 20)) * 1.15`. Lleva **1 viaje** en revisión.
 7. Realiza un segundo viaje de `100` km en este estado. Al completar **2 viajes** en revisión, pasa automáticamente a estado **Fuera de Servicio**.
-8. Estando **Fuera de Servicio**, intenta cargar **`"DRY-02"`** y **no puede** (lanza excepción). Intenta realizar un viaje de `50` km y **tampoco puede** (lanza excepción).
+8. Estando **Fuera de Servicio**, intenta cargar **`"DRY-002"`** y **no puede** (lanza excepción). Intenta realizar un viaje de `50` km y **tampoco puede** (lanza excepción).
 9. Se envía el camión al **taller de mantenimiento**. Vuelve a estado **Operativo**, recupera su capacidad máxima de `45` tn y reinicia su desgaste en `0`, pudiendo volver a cargar **`"DRY-PESADO"`** (`40` tn totales) y viajar sin recargo.
 
 
@@ -211,17 +211,17 @@ El **Centro de Despacho Buenos Aires** administra una flota compuesta por tres u
 - **Bitren 01** (Operativo, vacío).
 - **Semirremolque 02** (en estado **Requiere Revisión**, vacío).
 
-Se cuenta con los contenedores **`"DRY-01"`** (`20` tn), **`"REF-01"`** (`20` tn, `4.0°C`, `10` kW/h) y **`"REF-02"`** (`20` tn, `-18.0°C`, `15` kW/h).
+Se cuenta con los contenedores **`"DRY-001"`** (`20` tn), **`"REF-001"`** (`20` tn, `4.0°C`, `10` kW/h) y **`"REF-002"`** (`20` tn, `-18.0°C`, `15` kW/h).
 
 Probar la siguiente secuencia:
 
 1. **Consultas iniciales:**
-   - Al consultar qué unidades están disponibles para cargar **`"REF-01"`**, solo devuelve al **Bitren 01** (los semirremolques no admiten frío).
-   - Al consultar la mejor cotización para trasladar **`"DRY-01"`** a `100` km, devuelve al **Semirremolque 01** (su costo es `$220.000`, menor que los `$260.000` del Bitren 01 y que los `$253.000` con recargo del Semirremolque 02).
+   - Al consultar qué unidades están disponibles para cargar **`"REF-001"`**, solo devuelve al **Bitren 01** (los semirremolques no admiten frío).
+   - Al consultar la mejor cotización para trasladar **`"DRY-001"`** a `100` km, devuelve al **Semirremolque 01** (su costo es `$220.000`, menor que los `$260.000` del Bitren 01 y que los `$253.000` con recargo del Semirremolque 02).
    - El peso total en tránsito de la flota es **0 tn** y **no hay alerta de flota** (solo 1 de 3 unidades está degradada, no supera la mitad).
 2. **Despacho y emisión de Hojas de Ruta:**
-   - Se carga **`"DRY-01"`** en el **Semirremolque 01** y se despacha a `"Córdoba"` (`700` km). Se registra una `HojaDeRuta` con costo **$1.540.000** (`700 * (1.200 + 50 * 20)`).
-   - Se cargan **`"REF-01"`** y **`"REF-02"`** en el **Bitren 01** y se despachan a `"Rosario"` (`300` km). Se registra una `HojaDeRuta` con costo **$1.035.000** (`300 * (1.800 + 40 * 40) + 15.000`).
+   - Se carga **`"DRY-001"`** en el **Semirremolque 01** y se despacha a `"Córdoba"` (`700` km). Se registra una `HojaDeRuta` con costo **$1.540.000** (`700 * (1.200 + 50 * 20)`).
+   - Se cargan **`"REF-001"`** y **`"REF-002"`** en el **Bitren 01** y se despachan a `"Rosario"` (`300` km). Se registra una `HojaDeRuta` con costo **$1.035.000** (`300 * (1.800 + 40 * 40) + 15.000`).
    - Luego, el **Semirremolque 01** realiza dos viajes largos más y pasa a **Requiere Revisión**.
 3. **Verificaciones finales:**
    - El peso total en tránsito de toda la flota es **60 tn** (`20` tn en Semirremolque 01 + `40` tn en Bitren 01).
@@ -230,5 +230,5 @@ Probar la siguiente secuencia:
    - Si se pide despachar un contenedor de `25` tn tras enviar todas las unidades a **Fuera de Servicio**, la cotización devuelve un `Optional` vacío y el método de asignación directa lanza una excepción de dominio.
    - Al emitir el **Manifiesto de Carga de Aduana (AFIP / DGA)**, se obtienen las siguientes 3 líneas:
      - `"ESTANDAR [DRY-01] - Peso: 20.0 tn - Seguro carga seca"`
-     - `"REEFER REFRIGERADO [REF-01] - Temp: 4.0°C - Consumo: 10.0 kW/h - Precinto Senasa"`
-     - `"REEFER CONGELADO [REF-02] - Temp: -18.0°C - Consumo: 15.0 kW/h - Precinto Senasa"`
+     - `"REEFER REFRIGERADO [REF-001] - Temp: 4.0°C - Consumo: 10.0 kW/h - Precinto Senasa"`
+     - `"REEFER CONGELADO [REF-002] - Temp: -18.0°C - Consumo: 15.0 kW/h - Precinto Senasa"`
