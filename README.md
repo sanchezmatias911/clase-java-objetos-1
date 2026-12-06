@@ -2,7 +2,9 @@
 
 ## Contexto y Objetivos de la Clase
 
-Este ejercicio está diseñado como puente entre **Programación con Objetos 1** y **Programación con Objetos 2**. El objetivo es modelar el dominio de una terminal portuaria y empresa de transporte en Buenos Aires en lenguaje de Programacion Java (usado en la siguiente materia) , evolucionando el diseño de forma incremental mediante refactorizaciones.
+Este ejercicio está diseñado como puente entre **Programación con Objetos 1** y **Programación con Objetos 2**. El objetivo es modelar el dominio de una
+terminal portuaria y empresa de transporte en Buenos Aires en lenguaje de Programacion Java, evolucionando el diseño de forma
+incremental mediante refactorizaciones.
 
 ## Etapa 1: Contenedores y Cargas 
 
@@ -28,11 +30,9 @@ Se utiliza para carga general seca (autopartes, textiles, granos embolsados).
 
 * **Adicional específico:** `$0` (no tiene recargos adicionales).
 
-* **Costo total resultante:** `10.000 + 1.500 * pesoTotal`.
-
 ### 1.2: Contenedor Refrigerado (Reefer)
 
-Se utiliza para exportación de carne argentina, frutas del Alto Valle o productos farmacéuticos que requieren cadena de frío. Además de los datos básicos , se conoce su **temperatura** (en grados Celsius, ej. `-18.0`) y su **consumo eléctrico** (en kW/hora).
+Se utiliza para exportación de carne argentina, frutas del Alto Valle o productos farmacéuticos que requieren cadena de frío. Además de los datos básicos , se conoce su **temperatura objetivo** (en grados Celsius, ej. `-18.0`) y su **consumo eléctrico** (en kW/hora).
 
 * **Adicional específico:** `$400` por cada kW/hora de consumo. Además, si la temperatura objetivo es **inferior a `0°C`**, se suma un recargo fijo de `$5.000` por mantenimiento criogénico.
 
@@ -43,7 +43,7 @@ Se utiliza para exportación de carne argentina, frutas del Alto Valle o product
 * Crear una excepción propia de dominio (por ejemplo, `ContenedorInvalidoException`) 
 * Crear un método de fábrica para crear contenedores estándar de carga vacía (tara `2.0` tn).
 
-### Escenario de prueba sugerido (`ContenedoresTest`)
+### Escenario de prueba `ContenedoresTest`
 
 * **Contenedor Estándar `"DRY-01"`:** tara `2` tn, carga `18` tn $\rightarrow$ peso total `20` tn, costo diario `$40.000`.
 
@@ -57,7 +57,7 @@ Se utiliza para exportación de carne argentina, frutas del Alto Valle o product
 
 Para sacar los contenedores del puerto hacia los centros de distribución (ej. Zárate, Rosario o Mercado Central), la empresa utiliza distintas **unidades de transporte**.
 
-Toda unidad de transporte implementa la interfaz `MedioDeTransporte`, que define las operaciones de **cargar contenedores**, calcular el **costo de traslado** a un destino y consultar disponibilidad.
+Toda unidad de transporte implementa la interfaz `MedioDeTransporte`, que define las operaciones de **cargar contenedores**, calcular el **costo de traslado** a un destino.
 
 ### 2.1: Protocolo de Carga en `UnidadTerrestre`
 
@@ -95,10 +95,16 @@ Los camiones comparten la misma secuencia de validación al cargar un contenedor
 * Capacidad: sin límite de cantidad de contenedores, pero hasta **500 toneladas** máximas. Acepta cualquier tipo de contenedor.
 
 * **Costo de traslado:** tarifa base de `$80.000` + `$300` por kilómetro + `$20` por tonelada transportada (sin multiplicar por kilómetro).
-
+* 
 ### Requerimientos de la Etapa 2
 
-* Las fallas al intentar cargar una unidad deben reportarse mediante excepciones específicas de dominio bajo el ámbito de **TransporteException** (distinguiendo al menos el exceso de capacidad de la incompatibilidad de carga), evitando dispersar definiciones sueltas por el modelo..
+- **Carga de contenedores y validaciones:** Permitir cargar contenedores en una unidad verificando que el peso acumulado no supere su capacidad máxima y que la unidad sea compatible con los requerimientos térmicos de la carga.
+- **Manejo de errores de transporte:** Las fallas al intentar cargar una unidad deben reportarse mediante excepciones específicas de dominio bajo el ámbito de `TransporteException` (distinguiendo al menos el exceso de capacidad de la incompatibilidad de carga), evitando dispersar definiciones sueltas por el modelo.
+- **Cálculo de costos de traslado:** Saber el costo de traslado de una unidad para una distancia dada (en kilómetros), contemplando:
+  - La tarifa base por kilómetro propia de cada tipo de unidad y el adicional proporcional al peso total de los contenedores cargados.
+  - Que una unidad vacía abone únicamente su tarifa base por la distancia recorrida, y que un traslado de distancia `0` tenga costo `0`.
+  - El recargo operativo por refrigeración activa en las unidades habilitadas únicamente cuando trasladen al menos un contenedor que requiera frío (sin aplicarlo si solo transportan carga estándar).
+  - El rechazo de distancias negativas como inválidas.
 
 ## Etapa 3: Mantenimiento y Desgaste de Unidades:
 
