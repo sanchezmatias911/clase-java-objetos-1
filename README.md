@@ -117,7 +117,7 @@ Los camiones comparten la misma secuencia de validación al cargar un contenedor
 
 #### Escenario de prueba Etapa 2
 
-Se utilizan los contenedores del punto anterior (**`"DRY-01"`** de 20 tn, **`"REF-01"`** de 20 tn y **`"REF-02"`** de 20 tn), junto con un contenedor estándar liviano **`"DRY-02"`** de tara `2` tn y carga `8` tn (peso total `10` tn). Se dispone de tres unidades de transporte: un **Camión con Semirremolque**, un **Camión Bitren Refrigerado** y una **Barcaza Fluvial**.
+Se utilizan los contenedores del punto anterior (**`"DRY-01"`** de 20 tn, **`"REF-01"`** de 20 tn ), junto con un contenedor estándar liviano **`"DRY-02"`** de tara `2` tn y carga `8` tn (peso total `10` tn). Se dispone de tres unidades de transporte: un **Camión con Semirremolque**, un **Camión Bitren Refrigerado** y una **Barcaza Fluvial**.
 
 Probar la siguiente secuencia sobre el **Camión con Semirremolque** (capacidad máxima: `2` contenedores y `45` tn, sin refrigeración):
 
