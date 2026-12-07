@@ -68,78 +68,76 @@ Los contenedores trabajan bajo una tarifa base diaria de `$10.000`, un costo por
 
 Para sacar los contenedores del puerto hacia los centros de distribución (ej. Zárate, Rosario o Mercado Central), la empresa utiliza distintas **unidades de transporte**.
 
-Toda unidad de transporte implementa la interfaz `MedioDeTransporte`, que define las operaciones de **cargar contenedores**, calcular el **costo de traslado** a un destino.
+Toda unidad de transporte debe permitir **cargar contenedores**, **calcular el costo de traslado** para una distancia determinada y **realizar viajes** hacia un destino concreto.
 
-### 2.1: Protocolo de Carga en `UnidadTerrestre`
+### 2.1: Protocolo de Carga en el Transporte Terrestre
 
-Los camiones comparten la misma secuencia de validación al cargar un contenedor:
+Los camiones comparten la misma secuencia de validación cada vez que se intenta cargar un contenedor:
 
-1. Verificar que la unidad esté habilitada para operar 
-
+1. Verificar que la unidad esté habilitada para operar.
 2. Verificar que no supere la **cantidad máxima de contenedores**.
-
 3. Verificar que no supere la **capacidad máxima de peso** (en toneladas).
-
-4. Verificar **compatibilidad de carga** (si acepta o no contenedores refrigerados).
-
-5. Agregar el contenedor a la carga.
-
+4. Verificar **compatibilidad de carga** (si admite o no contenedores refrigerados).
+5. Agregar el contenedor a la unidad.
 
 ### 2.2: Camión con Semirremolque (Chasis y Acoplado)
 
-* Capacidad: **hasta 2 contenedores** y **45 toneladas** máximas.
-
-* **No** admite contenedores refrigerados (lanza excepción si se intenta cargar uno).
-
-* **Costo de traslado:** `$1.200` por kilómetro recorrido + `$50` por cada tonelada transportada por kilómetro (`distancia * (1200 + 50 * pesoTotalCargado)`).
+- **Capacidad:** hasta **2 contenedores** y **45 toneladas** máximas.
+- **Compatibilidad:** **no** admite contenedores refrigerados.
+- **Costo de traslado:** `$1.200` por kilómetro recorrido + `$50` por cada tonelada transportada por kilómetro:
+  $$\text{Costo} = \text{Distancia} \times (1.200 + 50 \times \text{Peso Total})$$
 
 ### 2.3: Camión Bitren Refrigerado
 
-* Capacidad: **hasta 3 contenedores** y **60 toneladas** máximas. Admite contenedores estándar y refrigerados.
-
-* **Costo de traslado:** `$1.800` por kilómetro recorrido + `$40` por cada tonelada transportada por kilómetro. Si lleva al menos un contenedor refrigerado, suma un cargo fijo de `$15.000` por el uso del generador durante el viaje.
+- **Capacidad:** hasta **3 contenedores** y **60 toneladas** máximas.
+- **Compatibilidad:** admite tanto contenedores estándar como refrigerados.
+- **Costo de traslado:** `$1.800` por kilómetro recorrido + `$40` por cada tonelada transportada por kilómetro. Además, si lleva al menos un contenedor refrigerado, suma un cargo fijo de `$15.000` por el uso del generador durante el viaje.
 
 ### 2.4: Barcaza Fluvial (Hidrovía Paraná-Paraguay)
 
-* Implementa `MedioDeTransporte`.
+- **Capacidad:** sin límite de cantidad de contenedores, pero hasta **500 toneladas** máximas.
+- **Compatibilidad:** admite cualquier tipo de contenedor.
+- **Costo de traslado:** tarifa base fija de `$80.000` + `$300` por kilómetro + `$20` por tonelada transportada (sin multiplicar por kilómetro).
 
-* Capacidad: sin límite de cantidad de contenedores, pero hasta **500 toneladas** máximas. Acepta cualquier tipo de contenedor.
+---
 
-* **Costo de traslado:** tarifa base de `$80.000` + `$300` por kilómetro + `$20` por tonelada transportada (sin multiplicar por kilómetro).
-* 
 ### Requerimientos de la Etapa 2
 
-- **Carga de contenedores y validaciones:** Permitir cargar contenedores en una unidad verificando que el peso acumulado no supere su capacidad máxima y que la unidad sea compatible con los requerimientos térmicos de la carga.
-- **Manejo de errores de transporte:** Las fallas al intentar cargar una unidad deben reportarse mediante excepciones específicas de dominio bajo el ámbito de `TransporteException` (distinguiendo al menos el exceso de capacidad de la incompatibilidad de carga), evitando dispersar definiciones sueltas por el modelo.
-- **Cálculo de costos de traslado:** Saber el costo de traslado de una unidad para una distancia dada (en kilómetros), contemplando:
-  - La tarifa base por kilómetro propia de cada tipo de unidad y el adicional proporcional al peso total de los contenedores cargados.
-  - Que una unidad vacía abone únicamente su tarifa base por la distancia recorrida, y que un traslado de distancia `0` tenga costo `0`.
-  - El recargo operativo por refrigeración activa en las unidades habilitadas únicamente cuando trasladen al menos un contenedor que requiera frío (sin aplicarlo si solo transportan carga estándar).
-  - El rechazo de distancias negativas como inválidas.
+#### 1. Carga de contenedores y validaciones
+- **Incorporación de carga:** Permitir cargar contenedores en cualquier unidad de transporte respetando su protocolo de validación.
+- **Límites operativos:** Impedir la carga si la unidad no está habilitada para operar, si excede su cantidad máxima de contenedores o si supera su peso máximo permitido.
+- **Compatibilidad térmica:** Rechazar el intento de cargar un contenedor refrigerado en unidades que no cuentan con soporte para cadena de frío.
+- **Manejo de errores:** Distinguir claramente los distintos motivos de rechazo (exceso de capacidad, incompatibilidad de carga o unidad no habilitada) dentro de una misma familia de errores de transporte.
+
+#### 2. Cálculo de costos de traslado
+- **Cotización por distancia:** Permitir calcular cuánto costaría trasladar la carga actual de una unidad a lo largo de una distancia dada (en kilómetros), sin necesidad de ejecutar el viaje.
+- **Viajes sin recorrido:** Si la distancia consultada es `0` km, el costo es `$0` para cualquier unidad.
+- **Distancias inválidas:** Rechazar cualquier consulta de costo con distancia negativa.
+
+#### 3. Ejecución de viajes
+- **Realizar traslado:** Permitir enviar una unidad de transporte hacia un **destino** (ej. `"Zárate"`) indicando la **distancia** a recorrer (en kilómetros), siempre que la unidad se encuentre habilitada para operar.
+- **Registro de recorrido:** Cada viaje realizado debe actualizar los **kilómetros totales recorridos** por la unidad y registrar su **último destino** alcanzado (o su historial de traslados).
+- **Validación del viaje:** Impedir iniciar un viaje si la unidad no está habilitada para operar o si la distancia indicada es menor o igual a `0` km.
+
+---
 
 #### Escenario de prueba Etapa 2
 
-Se utilizan los contenedores del punto anterior (**`"DRY-01"`** de 20 tn, **`"REF-01"`** de 20 tn ), junto con un contenedor estándar liviano **`"DRY-02"`** de tara `2` tn y carga `8` tn (peso total `10` tn). Se dispone de tres unidades de transporte: un **Camión con Semirremolque**, un **Camión Bitren Refrigerado** y una **Barcaza Fluvial**.
+Se utilizan contenedores de la etapa anterior (**`"DRY-001"`** de `20` tn, **`"DRY-002"`** vacío de `2` tn, **`"REF-001"`** de `20` tn y **`"REF-002"`** de `20` tn), junto con un contenedor estándar liviano **`"DRY-003"`** de tara `2` tn y carga `8` tn (peso total `10` tn). Se dispone de tres unidades de transporte: un **Camión con Semirremolque**, un **Camión Bitren Refrigerado** y una **Barcaza Fluvial**.
 
 Probar la siguiente secuencia sobre el **Camión con Semirremolque** (capacidad máxima: `2` contenedores y `45` tn, sin refrigeración):
 
-1. Viaja vacío `100` km a Zárate. Su costo de traslado es **$120.000**: `100 * (1.200 + 50 * 0)`.
-2. Intenta cargar **`"REF-001"`**. No puede (lanza excepción de carga incompatible, porque no admite contenedores refrigerados).
-3. Carga **`"DRY-001"`** (`20` tn). Puede. Su costo de traslado para `100` km pasa a ser **$220.000**: `100 * (1.200 + 50 * 20)`.
-4. Carga **`"DRY-002"`** (`10` tn). Puede (lleva `2` contenedores y `30` tn). Su costo de traslado para `100` km pasa a ser **$270.000**: `100 * (1.200 + 50 * 30)`.
-5. Intenta cargar **`"DRY-VACIO"`** (`2` tn). No puede (lanza excepción de capacidad excedida, porque ya alcanzó el límite de `2` contenedores).
+1. Estando vacío, se consulta el costo de traslado por `100` km: resulta en **$120.000** (`100 * (1.200 + 50 * 0)`).
+2. Intenta cargar **`"REF-001"`**. No puede (se rechaza por carga incompatible, ya que no admite contenedores refrigerados).
+3. Carga **`"DRY-001"`** (`20` tn). Puede. El costo de traslado para `100` km pasa a ser **$220.000** (`100 * (1.200 + 50 * 20)`).
+4. Carga **`"DRY-003"`** (`10` tn). Puede (lleva `2` contenedores y `30` tn). El costo de traslado para `100` km pasa a ser **$270.000** (`100 * (1.200 + 50 * 30)`).
+5. Intenta cargar **`"DRY-002"`** (`2` tn). No puede (se rechaza por exceso de capacidad, porque ya alcanzó el límite de `2` contenedores).
+6. Realiza un viaje a **`"Zárate"`** de `100` km. El camión registra `100` km recorridos y su último destino pasa a ser `"Zárate"`.
 
 Probar la siguiente secuencia sobre el **Camión Bitren Refrigerado** (capacidad máxima: `3` contenedores y `60` tn, con refrigeración):
 
-1. Carga **`"DRY-001"`** (`20` tn). Puede. Como no lleva carga refrigerada, su costo de traslado para `100` km es **$260.000**: `100 * (1.800 + 40 * 20)`.
-2. Carga **`"REF-001"`** (`20` tn). Puede (acumula `40` tn). Ahora sí aplica el cargo fijo por generador activo, por lo que su costo de traslado para `100` km pasa a ser **$355.000**: `100 * (1.800 + 40 * 40) + 15.000`.
-3. Intenta cargar **`"REF-002"`** (`20` tn) y otro contenedor adicional **`"DRY-02"`** (`10` tn): **`"REF-02"`** entra justo (`60` tn y `3` contenedores), pero **`"DRY-02"`** es rechazado por exceso de capacidad.
-
-Probar sobre la **Barcaza Fluvial** (capacidad máxima: `500` tn, sin límite de contenedores):
-
-1. Carga **`"DRY-001"`** (`20` tn) y **`"REF-002"`** (`20` tn). Puede (peso total `40` tn).
-2. Calcula el costo de traslado a Rosario (`300` km), que resulta en **$170.800**: `80.000 + (300 * 300) + (40 * 20)`.
-3. Si se consulta un traslado de distancia `0` km en cualquiera de las unidades, el costo es **$0** (o solo la tarifa base fija en el caso de la barcaza si corresponde, verificar regla definida), y ante una distancia negativa se lanza una excepción.
+1. Carga **`"DRY-001"`** (`20` tn). Puede. Como no lleva carga refrigerada, su costo de traslado para `100` km es **$260.000** (`100 * (1.800 + 40 * 20)`).
+2. Carga **`"REF-001"`** (`20` tn). Puede (acumula `40` tn). Ahora sí aplica el cargo fijo por generador activo, por lo que su costo de traslado para `100
 
 ## Etapa 3: Mantenimiento y Desgaste de Unidades:
 
