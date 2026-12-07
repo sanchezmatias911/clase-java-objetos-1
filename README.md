@@ -2,39 +2,39 @@
 
 ## Contexto y Objetivos de la Clase
 
-Este ejercicio está diseñado como puente entre **Programación con Objetos 1** y **Programación con Objetos 2**. El objetivo es modelar el dominio de una
-terminal portuaria y empresa de transporte en Buenos Aires en lenguaje de Programacion Java, evolucionando el diseño de forma
-incremental mediante refactorizaciones.
+Este ejercicio está diseñado como puente entre **Programación con Objetos 1** y **Programación con Objetos 2**. El objetivo es modelar el dominio de una  terminal portuaria y empresa de transporte en Buenos Aires, evolucionando el diseño de forma
+incremental mediante refactorizaciones. Para ello haremos uso del lenguaje de programacion **Java**.
 
-## Etapa 1: Contenedores y Cargas 
+## Etapa 1: Contenedores y Cargas
 
-La terminal gestiona el movimiento de **contenedores** que llegan al Puerto de Buenos Aires. Todo contenedor posee un **código identificador** (ej. `"MSCU-1042"`), un **peso tara** (peso del contenedor vacío en toneladas) y un **peso de carga** (en toneladas).
+Para empezar a modelar nuestro sistema de logística, vamos a enfocarnos primero en la unidad básica de transporte: los **contenedores**.
 
-Una vez fabricado o despachado un contenedor, su **código**, su **peso tara** y su **peso de carga** no pueden modificarse.
+Todo contenedor tiene un **código identificador** (por ejemplo, `"DRY-100"`), su **peso tara** (lo que pesa vacío, en toneladas) y el **peso de la carga** que lleva adentro (también en toneladas). Como en la vida real una vez que un contenedor se sella y despacha sus características físicas no cambian, estos tres datos deben quedar fijos desde el momento en que se crea el objeto.
 
-* **Reglas globales**: Por normativa portuaria (Prefectura / Puerto Buenos Aires), ningún contenedor puede superar las **30 toneladas** de peso total (`PESO_MAXIMO_PERMITIDO`), ni tener pesos negativos. Además, existe un **cargo fijo base** de `$10.000` (`TARIFA_BASE_DIARIA`) común a todos los contenedores, que sirve para costear el almacenamiento de los mismos en el puerto.
+Antes de crear cualquier contenedor, hay un par de reglas básicas de seguridad que siempre deben cumplirse:
+- Ningún contenedor puede superar las **30 toneladas** de peso total (`PESO_MAXIMO_PERMITIDO`), ni tener pesos negativos.
+- El código identificador debe respetar estrictamente el formato `DRY-xxx` o `REF-xxx` (siempre con tres dígitos).
 
-### Algoritmo de Costo Diario 
-
-El cálculo del **costo de almacenamiento diario** sigue siempre la misma estructura general para cualquier contenedor:
-
-$$\text{Costo Diario} = \text{Tarifa Base} + \text{Costo por Peso} + \text{Adicional Específico}$$
-
-* El **costo por peso** es siempre `$1.500` por cada tonelada de peso total (`pesoTara + pesoCarga`).
-
-* El **adicional específico** depende de cada subtipo de contenedor.
+En esta primera etapa vamos a trabajar con **dos tipos de contenedores**:
 
 ### 1.1: Contenedor Estándar (Dry Van)
 
-Se utiliza para carga general seca (autopartes, textiles, granos embolsados).
-
-* **Adicional específico:** `$0` (no tiene recargos adicionales).
+Es el contenedor clásico cerrado para carga general seca, como autopartes, textiles o granos embolsados. No necesita equipamiento especial, por lo que se define únicamente con los datos básicos de cualquier contenedor.
 
 ### 1.2: Contenedor Refrigerado (Reefer)
 
-Se utiliza para exportación de carne argentina, frutas del Alto Valle o productos farmacéuticos que requieren cadena de frío. Además de los datos básicos , se conoce su **temperatura objetivo** (en grados Celsius, ej. `-18.0`) y su **consumo eléctrico** (en kW/hora).
+Se utiliza para transportar mercadería que no puede perder la cadena de frío, como carne de exportación, frutas o medicamentos. Además de los datos básicos, necesitamos conocer su **temperatura objetivo** (en grados Celsius, ej. `-18.0`) y su **consumo eléctrico** (en kW/hora).
 
-* **Adicional específico:** `$400` por cada kW/hora de consumo. Además, si la temperatura objetivo es **inferior a `0°C`**, se suma un recargo fijo de `$5.000` por mantenimiento criogénico.
+### 1.3: Cálculo de Costo Diario de Almacenamiento
+
+Mantener un contenedor almacenado tiene un costo diario. Todos los contenedores parten de un **cargo fijo base** de `$10.000` (`TARIFA_BASE_DIARIA`) para costear su estadia en el puerto y siguen siempre la misma fórmula general:
+
+$$\text{Costo Diario} = \text{Tarifa Base} + \text{Costo por Peso} + \text{Adicional Específico}$$
+
+- El **costo por peso** es siempre de `$1.500` por cada tonelada de peso total (`pesoTara + pesoCarga`).
+- El **adicional específico** depende del tipo de contenedor:
+  - **Contenedor Estándar:** no tiene recargos adicionales (`$0`).
+  - **Contenedor Refrigerado:** suma `$400` por cada kW/hora de consumo. Además, si la temperatura objetivo es **inferior a `0°C`**, se agrega un recargo fijo de `$5.000` por mantenimiento criogénico.
 
 ### Requerimientos de la Etapa 1
 
