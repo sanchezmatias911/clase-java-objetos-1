@@ -68,9 +68,9 @@ Los contenedores trabajan bajo una tarifa base diaria de `$10.000`, un costo por
 
 ## Etapa 2: Unidades de Transporte y Validaciones
 
-Para sacar los contenedores del puerto hacia los centros de distribución (ej. Zárate, Rosario o Mercado Central), la empresa opera con **unidades de transporte de distinta naturaleza**: vehículos terrestres y embarcaciones fluviales.
+Para sacar los contenedores del puerto hacia los centros de distribución, la empresa opera con **unidades de transporte de distinta naturaleza**: vehículos terrestres y embarcaciones fluviales.
 
-Aunque funcionan de manera completamente diferente en su mecánica y tarifas, desde la operación logística todas las unidades de transporte cumplen el mismo rol y deben responder ante las mismas tres operaciones: **cargar contenedores**, **cotizar el costo de traslado** para una distancia dada y **realizar viajes** hacia un destino concreto.
+Aunque funcionan de manera completamente diferente en su mecánica y tarifas, desde la operación logística todas las unidades de transporte cumplen el mismo rol y deben responder ante las mismas operaciones: **cargar y descargar contenedores**, y **cotizar el costo de traslado** para una distancia determinada (en kilómetros).
 
 ### 2.1: Transporte Terrestre (Camiones)
 
@@ -104,24 +104,23 @@ A diferencia de los camiones, las embarcaciones no tienen límites por cantidad 
 - **Compatibilidad:** admite cualquier tipo de contenedor.
 - **Costo de traslado:** tarifa base fija de `$80.000` + `$300` por kilómetro + `$20` por tonelada transportada (sin multiplicar por kilómetro).
 
+---
 
 ### Requerimientos de la Etapa 2
 
-#### 1. Carga de contenedores y validaciones
+#### 1. Carga y descarga de contenedores
 - **Incorporación de carga:** Permitir cargar contenedores en cualquier unidad de transporte respetando las reglas propias de su medio.
+- **Descarga de contenedores:** Permitir retirar un contenedor previamente cargado en la unidad.
 - **Límites operativos:** Impedir la carga si la unidad no está habilitada para operar, si excede su cantidad máxima de contenedores o si supera su peso máximo permitido.
 - **Compatibilidad térmica:** Rechazar el intento de cargar un contenedor refrigerado en unidades que no cuentan con soporte para cadena de frío.
 - **Manejo de errores:** Distinguir claramente los distintos motivos de rechazo (exceso de capacidad, incompatibilidad de carga o unidad no habilitada) dentro de una misma familia de errores de transporte.
 
 #### 2. Cálculo de costos de traslado
-- **Cotización por distancia:** Permitir calcular cuánto costaría trasladar la carga actual de una unidad a lo largo de una distancia dada (en kilómetros), sin necesidad de ejecutar el viaje.
-- **Viajes sin recorrido:** Si la distancia consultada es `0` km, el costo es `$0` para cualquier unidad.
+- **Cotización por distancia:** Permitir calcular cuánto costaría trasladar la carga actual de una unidad a lo largo de una distancia dada (en kilómetros), aplicando la tarifa correspondiente según su tipo y peso acumulado.
+- **Traslados sin recorrido:** Si la distancia consultada es `0` km, el costo es `$0` para cualquier unidad.
 - **Distancias inválidas:** Rechazar cualquier consulta de costo con distancia negativa.
 
-#### 3. Ejecución de viajes
-- **Realizar traslado:** Permitir enviar cualquier unidad de transporte hacia un **destino** (ej. `"Zárate"`) indicando la **distancia** a recorrer (en kilómetros), siempre que se encuentre habilitada para operar.
-- **Registro de recorrido:** Cada viaje realizado debe actualizar los **kilómetros totales recorridos** por la unidad y registrar su **último destino** alcanzado.
-- **Validación del viaje:** Impedir iniciar un viaje si la unidad no está habilitada para operar o si la distancia indicada es menor o igual a `0` km.
+---
 
 #### Escenario de prueba Etapa 2
 
@@ -134,106 +133,37 @@ Probar la siguiente secuencia sobre el **Camión con Semirremolque** (capacidad 
 3. Carga **`"DRY-001"`** (`20` tn). Puede. El costo de traslado para `100` km pasa a ser **$220.000** (`100 * (1.200 + 50 * 20)`).
 4. Carga **`"DRY-003"`** (`10` tn). Puede (lleva `2` contenedores y `30` tn). El costo de traslado para `100` km pasa a ser **$270.000** (`100 * (1.200 + 50 * 30)`).
 5. Intenta cargar **`"DRY-002"`** (`2` tn). No puede (se rechaza por exceso de capacidad, porque ya alcanzó el límite de `2` contenedores).
-6. Realiza un viaje a **`"Zárate"`** de `100` km. El camión registra `100` km recorridos y su último destino pasa a ser `"Zárate"`.
+6. Descarga **`"DRY-003"`**. El camión queda con `1` contenedor (`20` tn) y vuelve a tener lugar disponible.
 
 Probar la siguiente secuencia sobre el **Camión Bitren Refrigerado** (capacidad máxima: `3` contenedores y `60` tn, con refrigeración):
 
 1. Carga **`"DRY-001"`** (`20` tn). Puede. Como no lleva carga refrigerada, su costo de traslado para `100` km es **$260.000** (`100 * (1.800 + 40 * 20)`).
-2. Carga **`"REF-001"`** (`20` tn). Puede (acumula `40` tn). Ahora sí aplica el cargo fijo por generador activo, por lo que su costo de traslado para `100
+2. Carga **`"REF-001"`** (`20` tn). Puede (acumula `40` tn). Ahora sí aplica el cargo fijo por generador activo, por lo que su costo de traslado para `100` km pasa a ser **$355.000** (`100 * (1.800 + 40 * 40) + 15.000`).
+3. Carga **`"REF-002"`** (`20` tn) e intenta luego cargar **`"DRY-003"`** (`10` tn): **`"REF-002"`** entra justo (`60` tn y `3` contenedores), pero **`"DRY-003"`** es rechazado por exceso de capacidad.
+
+Probar sobre la **Barcaza Fluvial** (capacidad máxima: `500` tn, sin límite de contenedores):
+
+1. Carga **`"DRY-001"`** (`20` tn) y **`"REF-002"`** (`20` tn). Puede (peso total `40` tn).
+2. Consulta el costo de traslado por `300` km, que resulta en **$170.800** (`80.000 + (300 * 300) + (40 * 20)`).
+3. Si se consulta un traslado de distancia `0` km en cualquiera de las unidades, el costo es **$0**, y ante una distancia negativa se rechaza la operación.
 
 ---
 
-## Etapa 3: Mantenimiento y Desgaste de Unidades:
+## Etapa 3: Viajes, Desgaste y Mantenimiento
 
-Las unidades terrestres sufren desgaste con los viajes realizados y pasan por distintos **estados operativos**:
+Ahora que las unidades pueden cargarse y cotizar sus recorridos, necesitamos incorporar la operación de **realizar viajes** (indicando la distancia en kilómetros a recorrer).
 
-1. **Operativo:** Es el estado inicial. Puede cargar contenedores y realizar viajes normalmente. Cada vez que realiza un viaje de más de `300 km`, suma un desgaste. Al acumular **3 viajes largos** (`> 300 km`), pasa automáticamente a estado **Requiere Revisión**.
+A medida que realizan viajes, las unidades terrestres sufren desgaste mecánico y atraviesan distintos **estados operativos** que condicionan su comportamiento:
 
-2. **Requiere Revisión:** Puede seguir viajando, pero su capacidad máxima de carga se reduce al **70%** de su capacidad nominal (si actualmente tiene más peso que ese límite, no puede iniciar un viaje) y su costo de traslado tiene un recargo del **15%** por ineficiencia mecánica. Si realiza 2 viajes más en este estado, pasa a **Fuera de Servicio**.
+1. **Operativo:** Es el estado inicial de toda unidad nueva. Puede cargar contenedores y realizar viajes normalmente. Cada vez que realiza un viaje largo (de más de `300` km), suma un punto de desgaste. Al acumular **3 viajes largos** (`> 300` km), pasa automáticamente a estado **Requiere Revisión**.
 
-3. **Fuera de Servicio:** La unidad no puede cargar contenedores ni realizar viajes (cualquier intento lanza una excepción).
+2. **Requiere Revisión:** Puede seguir cargando y viajando, pero su capacidad máxima de carga se reduce al **70%** de su capacidad nominal (si al momento de iniciar un viaje lleva más peso que ese nuevo límite, el viaje es rechazado) y su costo de traslado tiene un recargo del **15%** por ineficiencia mecánica. Si realiza **2 viajes más** en este estado (sin importar su distancia), pasa automáticamente a **Fuera de Servicio**.
 
-Toda unidad puede ser enviada a **taller de mantenimiento**, lo que restablece su estado a **Operativo** y reinicia su contador de desgaste en cero.
+3. **Fuera de Servicio:** La unidad queda inhabilitada y no puede cargar contenedores ni realizar viajes (cualquier intento es rechazado).
 
-### Requerimientos de la etapa 3
+Toda unidad terrestre puede ser enviada a **taller de mantenimiento**, lo que restablece su estado a **Operativo**, recupera su capacidad nominal completa y reinicia su contador de desgaste en cero.
 
-> **Restricción:** No está permitido modelar los estados utilizando enumerativos ni variables booleanas. Debe resolverse mediante composición y delegación polimórfica .
+### Requerimientos de la Etapa 3
 
-#### Escenario de prueba etapa 3
-
-Se utiliza un **Camión con Semirremolque** nuevo (en estado **Operativo**, capacidad nominal `45` tn) y dos contenedores estándar: **`"DRY-001"`** (`20` tn) y **`"DRY-004"`** (tara `3` tn, carga `17` tn $\rightarrow$ `20` tn; sumados totalizan `40` tn).
-
-Probar la siguiente secuencia de operaciones y viajes:
-
-1. Se cargan **`"DRY-001"`** y **`"DRY-004"`** (`40` tn en total). El camión realiza un viaje corto de `200` km a Campana. Puede. Su costo es **$640.000**: `200 * (1.200 + 50 * 40)`. Como la distancia no supera los `300` km, no suma desgaste y sigue **Operativo**.
-2. Realiza un viaje largo de `400` km a Rosario. Puede. Acumula **1 viaje largo** de desgaste, sigue **Operativo**.
-3. Realiza un segundo viaje largo de `350` km. Acumula **2 viajes largos**, sigue **Operativo**.
-4. Realiza un tercer viaje largo de `500` km. Al llegar a **3 viajes largos**, el camión pasa automáticamente a estado **Requiere Revisión**.
-5. Estando en **Requiere Revisión**, su capacidad máxima se reduce al 70% de `45` tn, es decir, **31.5 tn**. Como actualmente lleva `40` tn encima, intenta iniciar un viaje de `100` km y **no puede** (lanza excepción por superar la capacidad reducida).
-6. Se descarga **`"DRY-004"`**, quedando con **`"DRY-001"`** (`20` tn $\le 31.5$ tn). Ahora intenta realizar un viaje de `100` km y **puede**. Debido al recargo del 15% por ineficiencia mecánica, el costo del traslado pasa a ser **$253.000**: `(100 * (1.200 + 50 * 20)) * 1.15`. Lleva **1 viaje** en revisión.
-7. Realiza un segundo viaje de `100` km en este estado. Al completar **2 viajes** en revisión, pasa automáticamente a estado **Fuera de Servicio**.
-8. Estando **Fuera de Servicio**, intenta cargar **`"DRY-002"`** y **no puede** (lanza excepción). Intenta realizar un viaje de `50` km y **tampoco puede** (lanza excepción).
-9. Se envía el camión al **taller de mantenimiento**. Vuelve a estado **Operativo**, recupera su capacidad máxima de `45` tn y reinicia su desgaste en `0`, pudiendo volver a cargar **`"DRY-PESADO"`** (`40` tn totales) y viajar sin recargo.
-
----
-
-## Etapa 4: Centro de Despacho
-
-El **Centro de Despacho** administra la flota de unidades de transporte de la empresa y el historial de viajes realizados.
-
-### Modelado de Viajes con record
-
-Cada vez que una unidad realiza un traslado exitoso, se registra un comprobante inmutable del viaje denominado ** Hoja de ruta**:
-Compuesta por destino, distanciaKM, pesoTransportado,costoTotal
-
-
-### Requerimientos del Centro de Despacho
-
-1. **Unidades disponibles para un contenedor:** Dada una lista de unidades en playa y un contenedor, obtener todas las unidades que actualmente están en condiciones de cargarlo.
-
-2. **Mejor cotización:** Dado un contenedor y una distancia en kilómetros, devolver un `Optional` con la unidad disponible que ofrezca el **menor costo de traslado**. Luego, proveer un método que devuelva la unidad elegida o lance una excepción de dominio si no existe una unidad disponible.
-
-3. **Peso total en tránsito:** Calcular el peso total de todos los contenedores actualmente cargados en toda la flota.
-
-4. **¿Hay alerta de flota?:** Determinar si **más de la mitad** de las unidades terrestres de la flota se encuentran en estado `Requiere Revisión` o `Fuera de Servicio`.
-
-5. **Total facturado en hojas de ruta:** Sumar el `costoTotal()` de todos los registros `HojaDeRuta` emitidos hacia un destino particular.
-
-### Requerimientos de Aduana y Facturación :
-
-La terminal portuaria debe poder emitir el **Manifiesto de Carga de Aduana (AFIP / DGA)** detallando todos los contenedores actualmente cargados en sus unidades. Como la normativa aduanera solo reconoce los tipos de contenedores homologados en el sistema, cada línea del manifiesto debe formatearse según la clasificación de la carga:
-
-- **Carga estándar:** `"ESTANDAR [<codigo>] - Peso: <pesoTotal> tn - Seguro carga seca"`
-- **Carga refrigerada bajo cero (temperatura objetivo menor a `0°C`):** `"REEFER CONGELADO [<codigo>] - Temp: <temperatura>°C - Consumo: <consumo> kW/h - Precinto Senasa"`
-- **Carga refrigerada sobre cero (temperatura objetivo mayor o igual a `0°C`):** `"REEFER REFRIGERADO [<codigo>] - Temp: <temperatura>°C - Consumo: <consumo> kW/h - Precinto Senasa"`
-
-**Nota de diseño:** El formato aduanero es una responsabilidad externa de exportación y reporte; los contenedores del dominio no deben conocer las reglas de presentación de AFIP ni de Senasa.
-
-#### Escenario de prueba Etapa 4:
-
-El **Centro de Despacho Buenos Aires** administra una flota compuesta por tres unidades:
-- **Semirremolque 01** (Operativo, vacío).
-- **Bitren 01** (Operativo, vacío).
-- **Semirremolque 02** (en estado **Requiere Revisión**, vacío).
-
-Se cuenta con los contenedores **`"DRY-001"`** (`20` tn), **`"REF-001"`** (`20` tn, `4.0°C`, `10` kW/h) y **`"REF-002"`** (`20` tn, `-18.0°C`, `15` kW/h).
-
-Probar la siguiente secuencia:
-
-1. **Consultas iniciales:**
-   - Al consultar qué unidades están disponibles para cargar **`"REF-001"`**, solo devuelve al **Bitren 01** (los semirremolques no admiten frío).
-   - Al consultar la mejor cotización para trasladar **`"DRY-001"`** a `100` km, devuelve al **Semirremolque 01** (su costo es `$220.000`, menor que los `$260.000` del Bitren 01 y que los `$253.000` con recargo del Semirremolque 02).
-   - El peso total en tránsito de la flota es **0 tn** y **no hay alerta de flota** (solo 1 de 3 unidades está degradada, no supera la mitad).
-2. **Despacho y emisión de Hojas de Ruta:**
-   - Se carga **`"DRY-001"`** en el **Semirremolque 01** y se despacha a `"Córdoba"` (`700` km). Se registra una `HojaDeRuta` con costo **$1.540.000** (`700 * (1.200 + 50 * 20)`).
-   - Se cargan **`"REF-001"`** y **`"REF-002"`** en el **Bitren 01** y se despachan a `"Rosario"` (`300` km). Se registra una `HojaDeRuta` con costo **$1.035.000** (`300 * (1.800 + 40 * 40) + 15.000`).
-   - Luego, el **Semirremolque 01** realiza dos viajes largos más y pasa a **Requiere Revisión**.
-3. **Verificaciones finales:**
-   - El peso total en tránsito de toda la flota es **60 tn** (`20` tn en Semirremolque 01 + `40` tn en Bitren 01).
-   - Ahora **sí hay alerta de flota** (2 de 3 unidades están en revisión).
-   - El total facturado en hojas de ruta con destino `"Córdoba"` es **$1.540.000**, y hacia `"Mendoza"` es **$0**.
-   - Si se pide despachar un contenedor de `25` tn tras enviar todas las unidades a **Fuera de Servicio**, la cotización devuelve un `Optional` vacío y el método de asignación directa lanza una excepción de dominio.
-   - Al emitir el **Manifiesto de Carga de Aduana (AFIP / DGA)**, se obtienen las siguientes 3 líneas:
-     - `"ESTANDAR [DRY-01] - Peso: 20.0 tn - Seguro carga seca"`
-     - `"REEFER REFRIGERADO [REF-001] - Temp: 4.0°C - Consumo: 10.0 kW/h - Precinto Senasa"`
-     - `"REEFER CONGELADO [REF-002] - Temp: -18.0°C - Consumo: 15.0 kW/h - Precinto Senasa"`
+- **Ejecución de viajes:** Permitir que cualquier unidad realice un viaje por una distancia dada (en kilómetros), validando que la distancia sea mayor a `0` y que la unidad se encuentre en condiciones de circular.
+- **Ciclo de desgaste y estados:** Gestion
