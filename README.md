@@ -35,17 +35,19 @@ $$\text{Costo Diario} = \text{Tarifa Base} + \text{Costo por Peso} + \text{Adici
 - El **adicional específico** depende del tipo de contenedor:
   - **Contenedor Estándar:** no tiene recargos adicionales (`$0`).
   - **Contenedor Refrigerado:** suma `$400` por cada kW/hora de consumo. Además, si la temperatura objetivo es **inferior a `0°C`**, se agrega un recargo fijo de `$5.000` por mantenimiento criogénico.
-
+  
 ### Requerimientos de la Etapa 1
 
-* Garantizar que los atributos de los contenedores sean inmutables.
-* Implementar `costoDiario()` en `Contenedor`
-* Crear una excepción propia de dominio (por ejemplo, `ContenedorInvalidoException`) 
-* Crear un método de fábrica para crear contenedores estándar de carga vacía (tara `2.0` tn).
+El modelo de contenedores debe permitir:
+
+- Conocer el código identificador, el peso tara, el peso de carga y el peso total de cualquier contenedor, garantizando que estos datos no puedan alterarse una vez creado.
+- Validar las reglas de seguridad al momento de registrar un contenedor (formato del código identificador y límites de peso), impidiendo la creación de contenedores inválidos.
+- Contar con una **herramienta o mecanismo centralizado de fabricación** que facilite el alta de las configuraciones habituales de contenedores (como un estándar vacío con tara fija de `2.0` tn o un refrigerado congelado estándar a `-18.0°C`), evitando especificar todos sus parámetros técnicos cada vez.
+- Calcular el costo de almacenamiento diario de cualquier contenedor según su tipo y características.
 
 #### Escenario de prueba
 
-La terminal trabaja bajo una tarifa base diaria de `$10.000`, un costo por peso de `$1.500` por tonelada y un límite máximo de `30` toneladas por contenedor.
+Los contenedores trabajan bajo una tarifa base diaria de `$10.000`, un costo por peso de `$1.500` por tonelada y un límite máximo de `30` toneladas por contenedor.
 
 - Un **contenedor estándar `"DRY-001"`** con tara `2` tn y carga `18` tn:
   - tiene un peso total de **20 tn**: `2 + 18`.
@@ -54,11 +56,11 @@ La terminal trabaja bajo una tarifa base diaria de `$10.000`, un costo por peso 
   - tiene un peso total de **2 tn**: `2.0 + 0`.
   - tiene un costo diario de **$13.000**: `10.000 + (2 * 1.500)`.
 - Un **contenedor estándar sobrecargado `"DRY-003"`** con tara `3` tn y carga `28` tn:
-  - no puede crearse, ya que su peso total (`31` tn) supera el máximo permitido de `30` tn.
-- Un **contenedor reefer `"REF-001"`** (frutas) con tara `3` tn, carga `17` tn, temperatura objetivo `4.0°C` y consumo `10` kW/h:
+  - no puede crearse, ya que su peso total (`31` tn) supera el máximo permitido de `30` tn.Lanza una **ContenedorInvalidoException**
+- Un **contenedor reefer `"REF-001"`** con tara `3` tn, carga `17` tn, temperatura objetivo `4.0°C` y consumo `10` kW/h:
   - tiene un peso total de **20 tn**: `3 + 17`.
   - tiene un costo diario de **$44.000**: `10.000 + (20 * 1.500) + (10 * 400)`.
-- Un **contenedor reefer `"REF-002"`** (carne congelada) con tara `3` tn, carga `17` tn, temperatura objetivo `-18.0°C` y consumo `15` kW/h:
+- Un **contenedor reefer estándar`"REF-002"`**  con tara `3` tn, carga `17` tn, temperatura objetivo `-18.0°C` y consumo `15` kW/h:
   - tiene un peso total de **20 tn**: `3 + 17`.
   - tiene un costo diario de **$51.000**: `10.000 + (20 * 1.500) + (15 * 400) + 5.000`.
 
