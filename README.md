@@ -64,47 +64,51 @@ Los contenedores trabajan bajo una tarifa base diaria de `$10.000`, un costo por
   - tiene un peso total de **20 tn**: `3 + 17`.
   - tiene un costo diario de **$51.000**: `10.000 + (20 * 1.500) + (15 * 400) + 5.000`.
 
+---
+
 ## Etapa 2: Unidades de Transporte y Validaciones
 
-Para sacar los contenedores del puerto hacia los centros de distribución (ej. Zárate, Rosario o Mercado Central), la empresa utiliza distintas **unidades de transporte**.
+Para sacar los contenedores del puerto hacia los centros de distribución (ej. Zárate, Rosario o Mercado Central), la empresa opera con **unidades de transporte de distinta naturaleza**: vehículos terrestres y embarcaciones fluviales.
 
-Toda unidad de transporte debe permitir **cargar contenedores**, **calcular el costo de traslado** para una distancia determinada y **realizar viajes** hacia un destino concreto.
+Aunque funcionan de manera completamente diferente en su mecánica y tarifas, desde la operación logística todas las unidades de transporte cumplen el mismo rol y deben responder ante las mismas tres operaciones: **cargar contenedores**, **cotizar el costo de traslado** para una distancia dada y **realizar viajes** hacia un destino concreto.
 
-### 2.1: Protocolo de Carga en el Transporte Terrestre
+### 2.1: Transporte Terrestre (Camiones)
 
-Los camiones comparten la misma secuencia de validación cada vez que se intenta cargar un contenedor:
+Todos los vehículos terrestres comparten una misma estructura operativa y exactamente el mismo protocolo de seguridad cada vez que se intenta cargar un contenedor en ellos:
 
-1. Verificar que la unidad esté habilitada para operar.
-2. Verificar que no supere la **cantidad máxima de contenedores**.
-3. Verificar que no supere la **capacidad máxima de peso** (en toneladas).
-4. Verificar **compatibilidad de carga** (si admite o no contenedores refrigerados).
-5. Agregar el contenedor a la unidad.
+1. Verificar que el camión esté habilitado para operar.
+2. Verificar que no supere la **cantidad máxima de contenedores** permitida para ese modelo.
+3. Verificar que no supere su **capacidad máxima de peso** (en toneladas).
+4. Verificar **compatibilidad térmica** (si el camión admite o no contenedores refrigerados).
+5. Incorporar el contenedor a la carga del camión.
 
-### 2.2: Camión con Semirremolque (Chasis y Acoplado)
+Actualmente la flota terrestre cuenta con dos tipos de camiones:
 
+#### Camión con Semirremolque (Chasis y Acoplado)
 - **Capacidad:** hasta **2 contenedores** y **45 toneladas** máximas.
 - **Compatibilidad:** **no** admite contenedores refrigerados.
 - **Costo de traslado:** `$1.200` por kilómetro recorrido + `$50` por cada tonelada transportada por kilómetro:
   $$\text{Costo} = \text{Distancia} \times (1.200 + 50 \times \text{Peso Total})$$
 
-### 2.3: Camión Bitren Refrigerado
-
+#### Camión Bitren Refrigerado
 - **Capacidad:** hasta **3 contenedores** y **60 toneladas** máximas.
 - **Compatibilidad:** admite tanto contenedores estándar como refrigerados.
 - **Costo de traslado:** `$1.800` por kilómetro recorrido + `$40` por cada tonelada transportada por kilómetro. Además, si lleva al menos un contenedor refrigerado, suma un cargo fijo de `$15.000` por el uso del generador durante el viaje.
 
-### 2.4: Barcaza Fluvial (Hidrovía Paraná-Paraguay)
+### 2.2: Transporte Fluvial (Hidrovía Paraná-Paraguay)
 
+A diferencia de los camiones, las embarcaciones no tienen límites por cantidad de unidades ni siguen las restricciones viales del transporte terrestre, operando únicamente por tonelaje total de desplazamiento.
+
+#### Barcaza Fluvial
 - **Capacidad:** sin límite de cantidad de contenedores, pero hasta **500 toneladas** máximas.
 - **Compatibilidad:** admite cualquier tipo de contenedor.
 - **Costo de traslado:** tarifa base fija de `$80.000` + `$300` por kilómetro + `$20` por tonelada transportada (sin multiplicar por kilómetro).
 
----
 
 ### Requerimientos de la Etapa 2
 
 #### 1. Carga de contenedores y validaciones
-- **Incorporación de carga:** Permitir cargar contenedores en cualquier unidad de transporte respetando su protocolo de validación.
+- **Incorporación de carga:** Permitir cargar contenedores en cualquier unidad de transporte respetando las reglas propias de su medio.
 - **Límites operativos:** Impedir la carga si la unidad no está habilitada para operar, si excede su cantidad máxima de contenedores o si supera su peso máximo permitido.
 - **Compatibilidad térmica:** Rechazar el intento de cargar un contenedor refrigerado en unidades que no cuentan con soporte para cadena de frío.
 - **Manejo de errores:** Distinguir claramente los distintos motivos de rechazo (exceso de capacidad, incompatibilidad de carga o unidad no habilitada) dentro de una misma familia de errores de transporte.
@@ -115,11 +119,9 @@ Los camiones comparten la misma secuencia de validación cada vez que se intenta
 - **Distancias inválidas:** Rechazar cualquier consulta de costo con distancia negativa.
 
 #### 3. Ejecución de viajes
-- **Realizar traslado:** Permitir enviar una unidad de transporte hacia un **destino** (ej. `"Zárate"`) indicando la **distancia** a recorrer (en kilómetros), siempre que la unidad se encuentre habilitada para operar.
-- **Registro de recorrido:** Cada viaje realizado debe actualizar los **kilómetros totales recorridos** por la unidad y registrar su **último destino** alcanzado (o su historial de traslados).
+- **Realizar traslado:** Permitir enviar cualquier unidad de transporte hacia un **destino** (ej. `"Zárate"`) indicando la **distancia** a recorrer (en kilómetros), siempre que se encuentre habilitada para operar.
+- **Registro de recorrido:** Cada viaje realizado debe actualizar los **kilómetros totales recorridos** por la unidad y registrar su **último destino** alcanzado.
 - **Validación del viaje:** Impedir iniciar un viaje si la unidad no está habilitada para operar o si la distancia indicada es menor o igual a `0` km.
-
----
 
 #### Escenario de prueba Etapa 2
 
@@ -138,6 +140,8 @@ Probar la siguiente secuencia sobre el **Camión Bitren Refrigerado** (capacidad
 
 1. Carga **`"DRY-001"`** (`20` tn). Puede. Como no lleva carga refrigerada, su costo de traslado para `100` km es **$260.000** (`100 * (1.800 + 40 * 20)`).
 2. Carga **`"REF-001"`** (`20` tn). Puede (acumula `40` tn). Ahora sí aplica el cargo fijo por generador activo, por lo que su costo de traslado para `100
+
+---
 
 ## Etapa 3: Mantenimiento y Desgaste de Unidades:
 
@@ -171,6 +175,7 @@ Probar la siguiente secuencia de operaciones y viajes:
 8. Estando **Fuera de Servicio**, intenta cargar **`"DRY-002"`** y **no puede** (lanza excepción). Intenta realizar un viaje de `50` km y **tampoco puede** (lanza excepción).
 9. Se envía el camión al **taller de mantenimiento**. Vuelve a estado **Operativo**, recupera su capacidad máxima de `45` tn y reinicia su desgaste en `0`, pudiendo volver a cargar **`"DRY-PESADO"`** (`40` tn totales) y viajar sin recargo.
 
+---
 
 ## Etapa 4: Centro de Despacho
 
