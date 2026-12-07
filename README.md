@@ -1,19 +1,15 @@
-# Terminal Portuaria Río de la Plata — Logística y Transporte de Cargas
+# Terminal Portuaria — Logística y Transporte de Cargas
 
 ## Contexto y Objetivos de la Clase
 
-Este ejercicio está diseñado como puente entre **Programación con Objetos 1** y **Programación con Objetos 2**. El objetivo es modelar el dominio de una  terminal portuaria y empresa de transporte en Buenos Aires, evolucionando el diseño de forma
-incremental mediante refactorizaciones. Para ello haremos uso del lenguaje de programacion **Java**.
+Este ejercicio está diseñado como puente entre **Programación con Objetos 1** y **Programación con Objetos 2**. El objetivo es modelar el dominio de una  terminal portuaria y empresa de transporte, evolucionando el diseño de forma
+incremental mediante refactorizaciones. Para tal fin haremos uso del lenguaje de programacion **Java**.
 
 ## Etapa 1: Contenedores y Cargas
 
 Para empezar a modelar nuestro sistema de logística, vamos a enfocarnos primero en la unidad básica de transporte: los **contenedores**.
 
-Todo contenedor tiene un **código identificador** (por ejemplo, `"DRY-100"`), su **peso tara** (lo que pesa vacío, en toneladas) y el **peso de la carga** que lleva adentro (también en toneladas). Como en la vida real una vez que un contenedor se sella y despacha sus características físicas no cambian, estos tres datos deben quedar fijos desde el momento en que se crea el objeto.
-
-Antes de crear cualquier contenedor, hay un par de reglas básicas de seguridad que siempre deben cumplirse:
-- Ningún contenedor puede superar las **30 toneladas** de peso total (`PESO_MAXIMO_PERMITIDO`), ni tener pesos negativos.
-- El código identificador debe respetar estrictamente el formato `DRY-xxx` o `REF-xxx` (siempre con tres dígitos).
+Todo contenedor tiene un **código identificador** (por ejemplo, `"DRY-100"`), su **peso tara** (lo que pesa vacío, en toneladas) y el **peso de la carga** que lleva adentro (también en toneladas). Una vez creados, estos tres datos quedan fijos y no pueden modificarse.
 
 En esta primera etapa vamos a trabajar con **dos tipos de contenedores**:
 
@@ -27,7 +23,7 @@ Se utiliza para transportar mercadería que no puede perder la cadena de frío, 
 
 ### 1.3: Cálculo de Costo Diario de Almacenamiento
 
-Mantener un contenedor almacenado tiene un costo diario. Todos los contenedores parten de un **cargo fijo base** de `$10.000` (`TARIFA_BASE_DIARIA`) para costear su estadia en el puerto y siguen siempre la misma fórmula general:
+Mantener un contenedor almacenado tiene un costo diario. Todos los contenedores parten de un **cargo fijo base** de `$10.000` y siguen siempre la misma fórmula general:
 
 $$\text{Costo Diario} = \text{Tarifa Base} + \text{Costo por Peso} + \text{Adicional Específico}$$
 
@@ -35,17 +31,21 @@ $$\text{Costo Diario} = \text{Tarifa Base} + \text{Costo por Peso} + \text{Adici
 - El **adicional específico** depende del tipo de contenedor:
   - **Contenedor Estándar:** no tiene recargos adicionales (`$0`).
   - **Contenedor Refrigerado:** suma `$400` por cada kW/hora de consumo. Además, si la temperatura objetivo es **inferior a `0°C`**, se agrega un recargo fijo de `$5.000` por mantenimiento criogénico.
-  
+
 ### Requerimientos de la Etapa 1
 
-El modelo de contenedores debe permitir:
+#### Sobre la creación y validez de los contenedores
+- **Inmutabilidad:** Garantizar que los datos de un contenedor no puedan modificarse una vez creado.
+- **Reglas de seguridad:** Impedir la creación de contenedores inválidos verificando que:
+  - Ningún contenedor supere las **30 toneladas** de peso total, ni tenga pesos negativos.
+  - El código identificador respete estrictamente el formato `DRY-xxx` o `REF-xxx` (siempre con tres dígitos).
+- **Fabricación simplificada:** Contar con una herramienta centralizada que facilite el alta de las configuraciones habituales de contenedores (como un estándar vacío con tara fija de `2.0` tn o un refrigerado congelado estándar a `-18.0°C`), evitando especificar todos sus parámetros técnicos cada vez.
 
-- Conocer el código identificador, el peso tara, el peso de carga y el peso total de cualquier contenedor, garantizando que estos datos no puedan alterarse una vez creado.
-- Validar las reglas de seguridad al momento de registrar un contenedor (formato del código identificador y límites de peso), impidiendo la creación de contenedores inválidos.
-- Contar con una **herramienta o mecanismo centralizado de fabricación** que facilite el alta de las configuraciones habituales de contenedores (como un estándar vacío con tara fija de `2.0` tn o un refrigerado congelado estándar a `-18.0°C`), evitando especificar todos sus parámetros técnicos cada vez.
-- Calcular el costo de almacenamiento diario de cualquier contenedor según su tipo y características.
+#### Sobre las consultas y el cálculo de costos
+- **Información básica:** Permitir consultar el código identificador, el peso tara, el peso de carga y el peso total de cualquier contenedor.
+- **Costo diario:** Calcular el costo de almacenamiento diario de cualquier contenedor según su tipo y características.
 
-#### Escenario de prueba
+#### Escenario de prueba etapa 1
 
 Los contenedores trabajan bajo una tarifa base diaria de `$10.000`, un costo por peso de `$1.500` por tonelada y un límite máximo de `30` toneladas por contenedor.
 
