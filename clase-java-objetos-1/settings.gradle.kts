@@ -1,1 +1,0 @@
-rootProject.name = "clase-java-objetos-1"
