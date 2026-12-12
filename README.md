@@ -101,7 +101,7 @@ A diferencia de los camiones, las embarcaciones no tienen límites por cantidad 
 #### Barcaza Fluvial
 - **Capacidad:** sin límite de cantidad de contenedores, pero hasta **500 toneladas** máximas.
 - **Compatibilidad:** admite cualquier tipo de contenedor.
-- **Costo de traslado:** tarifa base fija de `$80.000` + `$300` por kilómetro + `$20` por tonelada transportada (sin multiplicar por kilómetro).
+- **Costo de traslado:** tarifa base fija de `$80.000` + `$20` por tonelada transportada (sin multiplicar por kilómetro).
  
 ---
  
@@ -120,8 +120,7 @@ A diferencia de los camiones, las embarcaciones no tienen límites por cantidad 
  
 #### 2. Cálculo de costos de traslado
 - **Cotización por distancia:** Permitir calcular cuánto costaría trasladar la carga actual de una unidad a lo largo de una distancia dada (en kilómetros), aplicando la tarifa correspondiente según su tipo y peso acumulado.
-- **Distancias inválidas:** Rechazar cualquier consulta de costo con distancia negativa o 0.
- 
+
 ---
  
 #### Escenario de prueba Etapa 2
@@ -151,7 +150,7 @@ Probar sobre la **Barcaza Fluvial** (capacidad máxima: `500` tn, sin límite de
  
 1. Carga **`"DRY-001"`** (`20` tn) y **`"REF-002"`** (`20` tn). Puede (peso total `40` tn).
 2. Consulta el costo de traslado por `300` km, que resulta en **$170.800** (`80.000 + (300 * 300) + (40 * 20)`).
-3. Si se consulta un traslado de distancia `0` km en cualquiera de las unidades, el costo es **$0**, y ante una distancia negativa se rechaza la operación.
+3. Si se consulta un traslado de distancia `0` km en cualquiera de las unidades, el costo es **$0**.
  
 ---
  
