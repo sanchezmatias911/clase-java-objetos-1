@@ -64,9 +64,9 @@ Los contenedores trabajan bajo una tarifa base diaria de **$10.000**, un costo p
 
 ## Etapa 2: Unidades de Transporte y Validaciones
 
-Para sacar los contenedores del puerto hacia los centros de distribución, la empresa opera con unidades de transporte de distinta naturaleza: vehículos terrestres y embarcaciones fluviales.
+Para sacar los contenedores del puerto hacia los centros de distribución, la empresa opera con medios de transporte de distinta naturaleza: vehículos terrestres y embarcaciones fluviales.
 
-Aunque funcionan de manera diferente en su mecánica y tarifas, desde la operación logística todas las unidades de transporte cumplen el mismo rol y responden ante la misma interfaz (**`UnidadDeTransporte`**): cargar y descargar contenedores, consultar la carga, verificar viabilidad y cotizar el costo de traslado para una distancia determinada (en kilómetros).
+Aunque un camión y una barcaza son completamente diferentes en su naturaleza, su mecánica, sus restricciones y sus tarifas, desde la operación logística ambos cumplen exactamente el mismo rol y deben poder tratarse de manera uniforme: cargar y descargar contenedores, consultar la carga, verificar viabilidad y cotizar el costo de traslado para una distancia determinada (en kilómetros).
 
 ### 2.1: Camión con Semirremolque (Transporte Terrestre)
 * **Capacidad:** hasta **2 contenedores** y **45 toneladas** máximas.
@@ -83,20 +83,19 @@ A diferencia del camión, la embarcación no tiene límite por cantidad de unida
 
 ### Requerimientos de la Etapa 2
 
-1. **Interfaz y operaciones de carga/descarga:**
-   * Definir una interfaz `UnidadDeTransporte` implementada tanto por el camión como por la barcaza.
-   * **Incorporación de carga:** Permitir cargar contenedores respetando las reglas propias de cada unidad.
-   * **Descarga de contenedores:** Permitir retirar un contenedor previamente cargado en la unidad.
+1. **Operaciones de carga y descarga:**
+   * **Incorporación de carga:** Permitir cargar contenedores respetando las reglas propias de cada medio de transporte.
+   * **Descarga de contenedores:** Permitir retirar un contenedor previamente cargado en el transporte.
    * **Límites operativos:** Impedir la carga si se excede la cantidad máxima de contenedores o el peso máximo permitido.
    * **Compatibilidad térmica:** Rechazar el intento de cargar un contenedor refrigerado en el camión.
-   * **Sin duplicados:** Un mismo contenedor no puede cargarse dos veces en la misma unidad.
-   * **Descarga válida:** Intentar descargar un contenedor que no está cargado en la unidad se rechaza.
-   * **Consulta de la carga:** Permitir conocer los contenedores cargados en una unidad, sin que quien realiza la consulta pueda alterar la carga interna.
-   * **Consulta de viabilidad:** Permitir preguntar si una unidad puede cargar un determinado contenedor, sin que la consulta falle ni modifique nada.
+   * **Sin duplicados:** Un mismo contenedor no puede cargarse dos veces en el mismo transporte.
+   * **Descarga válida:** Intentar descargar un contenedor que no está cargado se rechaza.
+   * **Consulta de la carga:** Permitir conocer los contenedores cargados en un transporte, sin que quien realiza la consulta pueda alterar la carga interna.
+   * **Consulta de viabilidad:** Permitir preguntar si un transporte puede cargar un determinado contenedor, sin que la consulta falle ni modifique nada.
    * **Manejo de errores:** Distinguir claramente los distintos motivos de rechazo (exceso de cantidad de contenedores, exceso de peso, incompatibilidad de carga, contenedor ya cargado o contenedor no cargado) dentro de la misma familia de errores `TransporteException`.
 
 2. **Cálculo de costos de traslado:**
-   * **Cotización por distancia:** Permitir calcular cuánto costaría trasladar la carga actual de una unidad a lo largo de una distancia dada (en kilómetros), aplicando la tarifa correspondiente según su tipo y peso acumulado.
+   * **Cotización por distancia:** Permitir calcular cuánto costaría trasladar la carga actual de cualquiera de los dos medios de transporte a lo largo de una distancia dada (en kilómetros), aplicando la tarifa correspondiente según su tipo y peso acumulado.
 
 ### Escenario de prueba Etapa 2
 
