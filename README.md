@@ -88,11 +88,8 @@ A diferencia del camión, la embarcación no tiene límite por cantidad de unida
    * **Descarga de contenedores:** Permitir retirar un contenedor previamente cargado en el transporte.
    * **Límites operativos:** Impedir la carga si se excede la cantidad máxima de contenedores o el peso máximo permitido.
    * **Compatibilidad térmica:** Rechazar el intento de cargar un contenedor refrigerado en el camión.
-   * **Sin duplicados:** Un mismo contenedor no puede cargarse dos veces en el mismo transporte.
    * **Descarga válida:** Intentar descargar un contenedor que no está cargado se rechaza.
-   * **Consulta de la carga:** Permitir conocer los contenedores cargados en un transporte, sin que quien realiza la consulta pueda alterar la carga interna.
-   * **Consulta de viabilidad:** Permitir preguntar si un transporte puede cargar un determinado contenedor, sin que la consulta falle ni modifique nada.
-   * **Manejo de errores:** Distinguir claramente los distintos motivos de rechazo (exceso de cantidad de contenedores, exceso de peso, incompatibilidad de carga, contenedor ya cargado o contenedor no cargado) dentro de la misma familia de errores `TransporteException`.
+   * **Manejo de errores:** Distinguir claramente los distintos motivos de rechazo (exceso de cantidad de contenedores, exceso de peso, incompatibilidad de carga o contenedor no cargado) dentro de la misma familia de errores `TransporteException`.
 
 2. **Cálculo de costos de traslado:**
    * **Cotización por distancia:** Permitir calcular cuánto costaría trasladar la carga actual de cualquiera de los dos medios de transporte a lo largo de una distancia dada (en kilómetros), aplicando la tarifa correspondiente según su tipo y peso acumulado.
