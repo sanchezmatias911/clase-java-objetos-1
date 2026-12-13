@@ -37,8 +37,7 @@ $$\text{Costo Diario} = \text{Tarifa Base} + \text{Costo por Peso} + \text{Adici
 #### Sobre la creación y validez de los contenedores
 - **Inmutabilidad:** Garantizar que los datos de un contenedor no puedan modificarse una vez creado.
 - **Reglas de seguridad:** Impedir la creación de contenedores inválidos verificando que:
-  - Ningún contenedor supere las **30 toneladas** de peso total, ni tenga pesos negativos.
-  - El código identificador respete estrictamente el formato `DRY-xxx` o `REF-xxx` (siempre con tres dígitos).
+  - Ningún contenedor supere las **30 toneladas** de peso total.
 - **Fabricación simplificada:** Contar con una herramienta centralizada que facilite el alta de las configuraciones habituales de contenedores (como un estándar vacío con tara fija de `2.0` tn o un refrigerado congelado estándar a `-18.0°C`), evitando especificar todos sus parámetros técnicos cada vez.
  
 #### Sobre las consultas y el cálculo de costos
