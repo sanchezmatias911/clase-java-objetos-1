@@ -119,7 +119,7 @@ Se utilizan los contenedores de la etapa anterior (`DRY-001` de `20 tn`, `DRY-00
 
 ## Etapa 3: Viajes, Desgaste y Mantenimiento
 
-Ahora que las unidades de transporte pueden cargarse y cotizar sus recorridos, necesitamos incorporar la operación de **realizar viajes** (indicando la distancia en kilómetros a recorrer). Esta operación únicamente registra el recorrido realizado, sin cobrar ni devolver un costo; el costo de traslado sigue siendo solo una consulta.
+Ahora que las unidades de transporte pueden cargarse y cotizar sus recorridos, necesitamos incorporar la operación de **realizar viajes** (indicando la distancia en kilómetros a recorrer). 
 
 A medida que realiza viajes, el camión acumula desgaste y atraviesa dos **estados operativos** que determinan cuál es su costo de traslado:
 
@@ -142,23 +142,19 @@ La **Barcaza Fluvial** no atraviesa estados operativos: siempre opera sin recarg
 * **Ejecución de viajes:** Permitir que cualquier unidad realice un viaje por una distancia dada (en kilómetros), validando que la distancia sea mayor a `0`.
 * **Ciclo de desgaste y estados:** Gestionar dinámicamente el estado operativo del camión (**Operativo** / **Requiere Revisión**) a medida que suma recorridos. El estado es el encargado de determinar el costo de traslado y de gestionar el comportamiento al viajar.
 * **Mantenimiento preventivo:** Permitir enviar el camión al taller de mantenimiento para restaurar su estado a **Operativo** y reiniciar su contador de desgaste.
-* **Manejo de errores:** Rechazar los intentos de viajar con una distancia menor o igual a `0` mediante una excepción dentro de la familia `TransporteException`.
-* **Restricción de diseño:** Los estados operativos **no deben modelarse mediante enumerativos (`enum`), constantes ni variables booleanas**; el comportamiento variable según el estado debe resolverse mediante composición y delegación polimórfica.
 
 ### Escenario de prueba Etapa 3
 
-Se utiliza un **Camión con Semirremolque** nuevo (en estado **Operativo**) que ya tiene cargados los contenedores `DRY-001` (`20 tn`) y `DRY-004` (`20 tn`, ej. tara `2 tn` y carga `18 tn`), es decir **`40 tn` en total**.
-
-*(Fórmula base del camión: `kilometros * 1.200 + 50 * pesoTotal`)*
+Se utiliza un **Camión con Semirremolque** nuevo (en estado **Operativo**) que ya tiene cargado el contenedor `DRY-001` (`20 tn`).
 
 Probar la siguiente secuencia de viajes y mantenimiento:
-1. Antes de viajar, se consulta el costo de traslado para `100 km`: **$122.000** (`100 * 1.200 + 50 * 40`).
-2. Realiza un primer viaje de `400 km`. Acumula `400 km` de desgaste y sigue **Operativo** (el costo para `100 km` sigue siendo **$122.000**).
+1. Antes de viajar, se consulta el costo de traslado para `100 km`: **$121.000** (`100 * 1.200 + 50 * 20`).
+2. Realiza un primer viaje de `400 km`. Acumula `400 km` de desgaste y sigue **Operativo** (el costo para `100 km` sigue siendo **$121.000**).
 3. Realiza un segundo viaje de `450 km`. Acumula `850 km` de desgaste y sigue **Operativo**.
 4. Realiza un tercer viaje de `300 km`. Al alcanzar `1.150 km` acumulados (superando el límite de `1.000 km`), pasa automáticamente a estado **Requiere Revisión**.
-5. Estando en **Requiere Revisión**, se consulta el costo de un traslado de `100 km`: debido al recargo del 15%, es **$140.300** (`122.000 * 1.15`).
+5. Estando en **Requiere Revisión**, se consulta el costo de un traslado de `100 km`: debido al recargo del 15%, es **$139.150** (`121.000 * 1.15`).
 6. Intenta realizar un viaje de `0 km` (o negativo) y no puede (se rechaza por distancia inválida).
-7. Se envía el camión al taller de mantenimiento. Vuelve a estado **Operativo** con `0 km` de desgaste acumulado. Se consulta el costo de un traslado de `100 km`: vuelve a ser **$122.000**, sin recargo.
+7. Se envía el camión al taller de mantenimiento. Vuelve a estado **Operativo** con `0 km` de desgaste acumulado. Se consulta el costo de un traslado de `100 km`: vuelve a ser **$121.000**, sin recargo.
 
 Sobre la **Barcaza Fluvial** (con `DRY-001` de `20 tn` cargado):
 1. Realiza un viaje de `2.000 km`. No acumula desgaste ni cambia de estado.
