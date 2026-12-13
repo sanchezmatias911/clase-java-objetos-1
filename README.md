@@ -156,54 +156,49 @@ Probar sobre la **Barcaza Fluvial** (capacidad máxima: `500` tn, sin límite de
  
 ## Etapa 3: Viajes, Desgaste y Mantenimiento
  
-Ahora que las unidades de transporte pueden cargarse y cotizar sus recorridos, necesitamos incorporar la operación de **realizar viajes** (indicando la distancia en kilómetros a recorrer).
+Ahora que las unidades de transporte pueden cargarse y cotizar sus recorridos, necesitamos incorporar la operación de **realizar viajes** (indicando la distancia en kilómetros a recorrer). Al realizar un viaje, la operación devuelve el **costo** del traslado.
  
-A medida que realizan viajes, las unidades terrestres acumulan desgaste y atraviesan distintos **estados operativos** que determinan si pueden salir a ruta, cuánto cuesta operarlas y qué operaciones de carga admiten:
+A medida que realizan viajes, las unidades terrestres acumulan desgaste y atraviesan distintos **estados operativos**, que determinan si pueden salir a ruta y cuánto cuesta el traslado (tanto al cotizar como al viajar):
  
-1. **Operativo:** Es el estado inicial de toda unidad nueva. Puede realizar viajes con normalidad y sin recargos en su tarifa, y admite tanto la carga como la descarga de contenedores. Cada viaje realizado suma kilómetros a su contador de desgaste; al superar los **1.000 km acumulados** desde su última revisión, pasa automáticamente a estado **Requiere Revisión**.
+1. **Operativo:** Es el estado inicial de toda unidad nueva. Puede realizar viajes con normalidad y sin recargos en su tarifa. Cada viaje realizado suma kilómetros a su contador de desgaste; al superar los **1.000 km acumulados** desde su última revisión, pasa automáticamente a estado **Requiere Revisión**.
  
-2. **Requiere Revisión:** La unidad aún puede circular y operar su carga con normalidad (admite cargas y descargas), pero su costo de traslado sufre un recargo del **15%** por ineficiencia mecánica (tanto al cotizar como al viajar). Además, solo soporta un último viaje de emergencia: al completar **1 viaje más** en este estado (sin importar su distancia), pasa automáticamente a **Fuera de Servicio**.
+2. **Requiere Revisión:** La unidad aún puede circular, pero su costo de traslado sufre un recargo del **15%** por ineficiencia mecánica (tanto al cotizar como al viajar). Además, solo soporta un último viaje de emergencia: al completar **1 viaje más** en este estado (sin importar su distancia), pasa automáticamente a **Fuera de Servicio**.
  
-3. **Fuera de Servicio:** La unidad queda inhabilitada para circular: cualquier intento de realizar un viaje o cotizar un traslado es rechazado. Tampoco admite **nuevas cargas** (se rechazan por unidad no habilitada), pero sí puede **descargarse**, para poder vaciarla antes de enviarla a taller.
+3. **Fuera de Servicio:** La unidad queda inhabilitada para circular: cualquier intento de realizar un viaje o cotizar un traslado es rechazado.
  
 En resumen:
  
-| Estado            | Cargar | Descargar | Viajar / Cotizar                 |
-|-------------------|--------|-----------|----------------------------------|
-| Operativo         | Sí     | Sí        | Sí, sin recargo                  |
-| Requiere Revisión | Sí     | Sí        | Sí, con 15% de recargo (último viaje de emergencia) |
-| Fuera de Servicio | No     | Sí        | No                               |
+| Estado            | ¿Puede viajar?      | Costo del traslado | Pasa a...                                  |
+|-------------------|---------------------|--------------------|--------------------------------------------|
+| Operativo         | Sí                  | Sin recargo        | Requiere Revisión, al superar 1.000 km     |
+| Requiere Revisión | Sí (un último viaje)| +15%               | Fuera de Servicio, tras ese viaje          |
+| Fuera de Servicio | No                  | No se puede cotizar| Solo sale de este estado yendo a taller    |
  
-Cuando una carga es admitida por el estado de la unidad, se le sigue aplicando el mismo protocolo de seguridad de la Etapa 2 (capacidad, peso, compatibilidad térmica y duplicados).
- 
-En cualquier momento, una unidad terrestre puede ser enviada a **taller de mantenimiento**, lo que restablece su estado a **Operativo** y reinicia su contador de kilómetros acumulados desde la última revisión en `0`. La carga que la unidad tuviera en ese momento no se modifica.
+En cualquier momento, una unidad terrestre puede ser enviada a **taller de mantenimiento**, lo que restablece su estado a **Operativo** y reinicia su contador de kilómetros acumulados desde la última revisión en `0`.
  
 La **Barcaza Fluvial** no atraviesa estados operativos: se considera siempre habilitada, no acumula desgaste y sus viajes no tienen recargos.
  
 ### Requerimientos de la Etapa 3
  
-- **Ejecución de viajes:** Permitir que cualquier unidad realice un viaje por una distancia dada (en kilómetros), validando que la distancia sea mayor a `0` y que la unidad esté habilitada para circular.
-- **Ciclo de desgaste y estados:** Gestionar dinámicamente el estado operativo de las unidades terrestres (`Operativo`, `Requiere Revisión`, `Fuera de Servicio`) a medida que suman recorridos, afectando la posibilidad de viajar, el cálculo de costos de traslado y las operaciones de carga permitidas.
-- **Carga según estado:** Una unidad terrestre debe rechazar nuevas cargas cuando se encuentra Fuera de Servicio (unidad no habilitada, dentro de la misma familia de errores de transporte), pero debe permitir siempre su descarga.
+- **Ejecución de viajes:** Permitir que cualquier unidad realice un viaje por una distancia dada (en kilómetros), validando que la distancia sea mayor a `0` y que la unidad esté habilitada para circular. El viaje devuelve el costo del traslado.
+- **Ciclo de desgaste y estados:** Gestionar dinámicamente el estado operativo de las unidades terrestres (`Operativo`, `Requiere Revisión`, `Fuera de Servicio`) a medida que suman recorridos, afectando la posibilidad de viajar y el cálculo de costos de traslado.
 - **Mantenimiento preventivo:** Permitir enviar una unidad al taller de mantenimiento para restaurar su estado operativo y reiniciar su contador de desgaste.
+- **Manejo de errores:** Distinguir el rechazo por distancia inválida y el rechazo por unidad no habilitada, dentro de la misma familia de errores de transporte.
 - **Restricción de diseño:** Los estados operativos no deben modelarse mediante enumerativos (`enum`), constantes ni variables booleanas; el comportamiento variable según el estado debe resolverse mediante composición y delegación polimórfica.
  
 ---
  
 #### Escenario de prueba Etapa 3
  
-Se utiliza un **Camión con Semirremolque** nuevo (en estado **Operativo**) con los contenedores **`"DRY-001"`** (`20` tn) y **`"DRY-004"`** (`20` tn) cargados (`40` tn en total).
+Se utiliza un **Camión con Semirremolque** nuevo (en estado **Operativo**) que ya tiene cargados los contenedores **`"DRY-001"`** (`20` tn) y **`"DRY-004"`** (`20` tn), es decir `40` tn en total.
  
 Probar la siguiente secuencia de viajes y mantenimiento:
  
 1. Realiza un primer viaje de `400` km. Puede. Su costo es **$1.280.000** (`400 * (1.200 + 50 * 40)`). Acumula `400` km de desgaste y sigue **Operativo**.
 2. Realiza un segundo viaje de `450` km. Puede. Acumula `850` km de desgaste y sigue **Operativo**.
 3. Realiza un tercer viaje de `300` km. Puede. Al alcanzar `1.150` km acumulados (superando el límite de `1.000` km), pasa automáticamente a estado **Requiere Revisión**.
-4. Estando en **Requiere Revisión**, se consulta el costo de un traslado de `100` km: debido al recargo del 15%, pasa a ser **$368.000** (`100 * (1.200 + 50 * 40) * 1.15`).
+4. Estando en **Requiere Revisión**, se consulta el costo de un traslado de `100` km: debido al recargo del 15%, es **$368.000** (`100 * (1.200 + 50 * 40) * 1.15`).
 5. Realiza un viaje de `100` km en este estado. Puede (con costo **$368.000**), pero al completar ese viaje de emergencia pasa automáticamente a estado **Fuera de Servicio**.
-6. Estando **Fuera de Servicio**, intenta realizar un viaje de `50` km y **no puede** (se rechaza por unidad inhabilitada). Tampoco permite cotizar traslados.
-7. Estando **Fuera de Servicio**, intenta cargar **`"DRY-003"`** (`10` tn) y **no puede** (se rechaza por unidad no habilitada). En cambio, descarga **`"DRY-004"`** y **sí puede**: el camión queda con `1` contenedor (`20` tn).
-8. Se envía el camión al **taller de mantenimiento**. Vuelve a estado **Operativo** con `0` km de desgaste acumulado, conserva su carga (`"DRY-001"`) y puede volver a cargar y a viajar sin recargos.
- 
----
- 
+6. Estando **Fuera de Servicio**, intenta realizar un viaje de `50` km y **no puede** (se rechaza por unidad no habilitada). Tampoco permite cotizar traslados.
+7. Intenta realizar un viaje de `0` km (o negativo) y **no puede** (se rechaza por distancia inválida).
+8. Se envía el camión al **taller de mantenimiento**. Vuelve a estado **Operativo** con `0` km de desgaste acumulado. Se consulta el costo de un traslado de `100` km: **$320.000** (`100 * (1.200 + 50 * 40)`), sin recargo, y puede volver a viajar.
