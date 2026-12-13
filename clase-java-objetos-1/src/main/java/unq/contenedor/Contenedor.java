@@ -1,62 +1,51 @@
 package unq.contenedor;
 
-import lombok.Getter;
-import org.jetbrains.annotations.NotNull;
 import unq.exception.ContenedorException;
 
-import java.util.regex.Pattern;
-
 public abstract class Contenedor {
+    private String codigo;
+    private double tara;
+    private double pesoCarga;
 
-    private static final Pattern FORMATO = Pattern.compile("[A-Z]{3}-\\d{3}");
-
-    @Getter
-    private final String codigo;
-    @Getter
-    private final double pesoTara;
-    @Getter
-    private final double pesoCarga;
-    private final double TARIFA_BASE=10000;
-    private final double COSTO_PESO_BASE=1500;
-
-    // CONSTRUCTOR
-    public Contenedor(@NotNull String codigo, double pesoTara, double pesoCarga) {
-        this.validarContenedor(codigo, pesoTara,pesoCarga);
+    private final double TARIFA_BASE = 10000;
+    private final double PESO_POR_TONELADA = 1500;
+    private final double TONELAJE_MAXIMO = 30;
+    public Contenedor(String codigo, double tara, double pesoCarga) {
+        validarContenedor(tara,pesoCarga);
         this.codigo = codigo;
-        this.pesoTara = pesoTara;
+        this.tara = tara;
         this.pesoCarga = pesoCarga;
     }
 
-    // VALIDADOR DE CONSTRUCCION
-    private void validarContenedor(String codigo,double pesoTara, double pesoCarga){
-        if(!FORMATO.matcher(codigo).matches()){
-            throw new ContenedorException.CodigoException("Codigo invalido");
+    private void validarContenedor(double tara, double pesoCarga) {
+        if(superaPesoMaximo(tara,pesoCarga)){
+            throw new ContenedorException.PesoExcedidoException("Excede el peso permitido");
         }
-        if(pesoCarga<0 || pesoTara<0){
-            throw  new ContenedorException.PesoException("Los pesos de tara o carga son invalidos");
-        }
-        if (superaPesoMaximo(pesoCarga,pesoTara)){
-            throw new ContenedorException.PesoExcedidoException("La carga supera lo permitido");
+        if(pesoInvalido()){
+            throw new ContenedorException.PesoInvalidoException("Peso invalido");
         }
     }
 
-    private boolean superaPesoMaximo(double pesoCarga, double pesoTara) {
-        return (pesoCarga + pesoTara) > 30;
+    private boolean pesoInvalido() {
+        return tara < 0 || pesoCarga < 0;
     }
 
-    //TEMPLATE METHOD: COSTO DIARIO Y REQUERIMIENTOS 1
+    private boolean superaPesoMaximo(double tara, double pesoCarga) {
+        return (tara + pesoCarga) > TONELAJE_MAXIMO;
+    }
+
     public final double costoDiario(){
-        return TARIFA_BASE + this.costoPorPeso() + this.adicionalEspecifico();
+       return TARIFA_BASE + this.costoPorPeso() + this.adicionalEspecifico();
     }
 
     public abstract double adicionalEspecifico();
 
+
     private double costoPorPeso() {
-        return COSTO_PESO_BASE * (pesoTara + pesoCarga);
+        return PESO_POR_TONELADA * pesoTotal();
     }
 
-    public double pesoTotal(){
-        return pesoCarga + pesoTara;
+    public double pesoTotal() {
+        return tara + pesoCarga;
     }
-
 }

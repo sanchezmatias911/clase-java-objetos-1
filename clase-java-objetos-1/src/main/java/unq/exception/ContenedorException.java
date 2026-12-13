@@ -5,25 +5,15 @@ public abstract class ContenedorException extends RuntimeException {
         super(message);
     }
 
-    public static class CodigoException extends ContenedorException{
-
-        public CodigoException(String message) {
-            super(message);
-        }
-    }
-    public static class PesoException extends ContenedorException{
-
-        public PesoException(String message) {
-            super(message);
-        }
-    }
-
-    public static class PesoExcedidoException extends ContenedorException{
-
+    public static class PesoExcedidoException extends ContenedorException {
         public PesoExcedidoException(String message) {
             super(message);
         }
     }
 
-
+    public static class PesoInvalidoException extends ContenedorException {
+        public PesoInvalidoException(String message) {
+            super(message);
+        }
+    }
 }
