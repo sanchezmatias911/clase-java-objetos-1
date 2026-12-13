@@ -55,8 +55,8 @@ Los contenedores trabajan bajo una tarifa base diaria de `$10.000`, un costo por
 - Un **contenedor estándar vacío `"DRY-002"`** creado mediante el método de fábrica:
   - tiene un peso total de **2 tn**: `2.0 + 0`.
   - tiene un costo diario de **$13.000**: `10.000 + (2 * 1.500)`.
-- Un **contenedor estándar sobrecargado `"DRY-003"`** con tara `3` tn y carga `28` tn:
-  - no puede crearse, ya que su peso total (`31` tn) supera el máximo permitido de `30` tn. Lanza una **ContenedorInvalidoException**.
+- Un **contenedor estándar sobrecargado `"DRY-099"`** con tara `3` tn y carga `28` tn:
+  - no puede crearse, ya que su peso total (`31` tn) supera el máximo permitido de `30` tn. Lanza una excepción de contenedor inválido (`ContenedorException`).
 - Un **contenedor reefer `"REF-001"`** con tara `3` tn, carga `17` tn, temperatura objetivo `4.0°C` y consumo `10` kW/h:
   - tiene un peso total de **20 tn**: `3 + 17`.
   - tiene un costo diario de **$44.000**: `10.000 + (20 * 1.500) + (10 * 400)`.
@@ -101,7 +101,7 @@ A diferencia de los camiones, las embarcaciones no tienen límites por cantidad 
 #### Barcaza Fluvial
 - **Capacidad:** sin límite de cantidad de contenedores, pero hasta **500 toneladas** máximas.
 - **Compatibilidad:** admite cualquier tipo de contenedor.
-- **Costo de traslado:** tarifa base fija de `$80.000` + `$20` por tonelada transportada (sin multiplicar por kilómetro).
+- **Costo de traslado:** tarifa base fija de `$80.000` + `$20` por tonelada transportada. El costo **no depende de la distancia** recorrida.
  
 ---
  
@@ -116,11 +116,11 @@ A diferencia de los camiones, las embarcaciones no tienen límites por cantidad 
 - **Descarga válida:** Intentar descargar un contenedor que no está cargado en la unidad se rechaza.
 - **Consulta de la carga:** Permitir conocer los contenedores cargados en una unidad, sin que quien realiza la consulta pueda alterar la carga de la unidad.
 - **Consulta de viabilidad:** Permitir preguntar si una unidad puede cargar un determinado contenedor, sin que la consulta falle ni modifique nada.
-- **Manejo de errores:** Distinguir claramente los distintos motivos de rechazo (exceso de capacidad, incompatibilidad de carga, contenedor ya cargado o contenedor no cargado) dentro de una misma familia de errores de transporte.
+- **Manejo de errores:** Distinguir claramente los distintos motivos de rechazo (exceso de cantidad de contenedores, exceso de peso, incompatibilidad de carga, contenedor ya cargado o contenedor no cargado) dentro de una misma familia de errores de transporte.
  
 #### 2. Cálculo de costos de traslado
 - **Cotización por distancia:** Permitir calcular cuánto costaría trasladar la carga actual de una unidad a lo largo de una distancia dada (en kilómetros), aplicando la tarifa correspondiente según su tipo y peso acumulado.
-
+ 
 ---
  
 #### Escenario de prueba Etapa 2
@@ -133,7 +133,7 @@ Probar la siguiente secuencia sobre el **Camión con Semirremolque** (capacidad 
 2. Intenta cargar **`"REF-001"`**. No puede (se rechaza por carga incompatible, ya que no admite contenedores refrigerados).
 3. Carga **`"DRY-001"`** (`20` tn). Puede. El costo de traslado para `100` km pasa a ser **$220.000** (`100 * (1.200 + 50 * 20)`).
 4. Carga **`"DRY-003"`** (`10` tn). Puede (lleva `2` contenedores y `30` tn). El costo de traslado para `100` km pasa a ser **$270.000** (`100 * (1.200 + 50 * 30)`).
-5. Intenta cargar **`"DRY-002"`** (`2` tn). No puede (se rechaza por exceso de capacidad, porque ya alcanzó el límite de `2` contenedores).
+5. Intenta cargar **`"DRY-002"`** (`2` tn). No puede (se rechaza por exceso de cantidad de contenedores, porque ya alcanzó el límite de `2`).
 6. Descarga **`"DRY-003"`**. El camión queda con `1` contenedor (`20` tn) y vuelve a tener lugar disponible.
 7. Intenta cargar nuevamente **`"DRY-001"`**. No puede (se rechaza porque el contenedor ya está cargado en la unidad).
 8. Intenta descargar **`"DRY-003"`**, que ya fue descargado. No puede (se rechaza porque el contenedor no está cargado en la unidad).
@@ -144,13 +144,13 @@ Probar la siguiente secuencia sobre el **Camión Bitren Refrigerado** (capacidad
  
 1. Carga **`"DRY-001"`** (`20` tn). Puede. Como no lleva carga refrigerada, su costo de traslado para `100` km es **$260.000** (`100 * (1.800 + 40 * 20)`).
 2. Carga **`"REF-001"`** (`20` tn). Puede (acumula `40` tn). Ahora sí aplica el cargo fijo por generador activo, por lo que su costo de traslado para `100` km pasa a ser **$355.000** (`100 * (1.800 + 40 * 40) + 15.000`).
-3. Carga **`"REF-002"`** (`20` tn) e intenta luego cargar **`"DRY-003"`** (`10` tn): **`"REF-002"`** entra justo (`60` tn y `3` contenedores), pero **`"DRY-003"`** es rechazado por exceso de capacidad.
+3. Carga **`"REF-002"`** (`20` tn) e intenta luego cargar **`"DRY-003"`** (`10` tn): **`"REF-002"`** entra justo (`60` tn y `3` contenedores), pero **`"DRY-003"`** es rechazado (la unidad ya llegó al máximo de `3` contenedores y de `60` tn).
  
 Probar sobre la **Barcaza Fluvial** (capacidad máxima: `500` tn, sin límite de contenedores):
  
 1. Carga **`"DRY-001"`** (`20` tn) y **`"REF-002"`** (`20` tn). Puede (peso total `40` tn).
-2. Consulta el costo de traslado por `300` km, que resulta en **$170.800** (`80.000 + (300 * 300) + (40 * 20)`).
-3. Si se consulta un traslado de distancia `0` km en cualquiera de las unidades, el costo es **$0**.
+2. Consulta el costo de traslado por `300` km, que resulta en **$80.800** (`80.000 + (40 * 20)`). La distancia no influye en el costo.
+3. Como la tarifa de la barcaza no depende de la distancia, consultar el traslado por `1` km o por `300` km da el mismo costo: **$80.800**.
  
 ---
  
@@ -268,3 +268,4 @@ Probar la siguiente secuencia:
      - `"ESTANDAR [DRY-001] - Peso: 20.0 tn - Seguro carga seca"`
      - `"REEFER REFRIGERADO [REF-001] - Temp: 4.0°C - Consumo: 10.0 kW/h - Precinto Senasa"`
      - `"REEFER CONGELADO [REF-002] - Temp: -18.0°C - Consumo: 15.0 kW/h - Precinto Senasa"`
+ 
