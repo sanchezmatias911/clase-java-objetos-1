@@ -119,12 +119,12 @@ Se utilizan los contenedores de la etapa anterior (`DRY-001` de `20 tn`, `DRY-00
 
 ## Etapa 3: Viajes, Desgaste y Mantenimiento
 
-Ahora que las unidades de transporte pueden cargarse y cotizar sus recorridos, necesitamos incorporar la operación de **realizar viajes** (`viajar(kilometros)`), indicando la distancia a recorrer.
+Ahora que las unidades de transporte pueden cargarse y cotizar sus recorridos, necesitamos incorporar la operación de **realizar viajes** (indicando la distancia en kilómetros a recorrer). Esta operación únicamente registra el recorrido realizado, sin cobrar ni devolver un costo; el costo de traslado sigue siendo solo una consulta.
 
-A medida que realiza viajes, el camión acumula desgaste y atraviesa dos **estados operativos** que afectan directamente el **costo de traslado**:
+A medida que realiza viajes, el camión acumula desgaste y atraviesa dos **estados operativos** que determinan cuál es su costo de traslado:
 
 1. **Operativo:** Es el estado inicial de toda unidad nueva. Puede realizar viajes con normalidad y sin recargos en su tarifa. Cada viaje suma kilómetros a su contador de desgaste; al **superar los 1.000 km acumulados** desde su última revisión, pasa automáticamente a estado **Requiere Revisión**.
-2. **Requiere Revisión:** La unidad aún puede circular, pero su **costo de traslado sufre un recargo del 15%** por ineficiencia mecánica (tanto al cotizar como al viajar).
+2. **Requiere Revisión:** La unidad aún puede circular, pero su **costo de traslado sufre un recargo del 15%** por ineficiencia mecánica.
 
 En resumen:
 
@@ -140,7 +140,7 @@ La **Barcaza Fluvial** no atraviesa estados operativos: siempre opera sin recarg
 ### Requerimientos de la Etapa 3
 
 * **Ejecución de viajes:** Permitir que cualquier unidad realice un viaje por una distancia dada (en kilómetros), validando que la distancia sea mayor a `0`.
-* **Ciclo de desgaste y estados:** Gestionar dinámicamente el estado operativo del camión (**Operativo** / **Requiere Revisión**) a medida que suma recorridos, afectando el cálculo de `costoTraslado`.
+* **Ciclo de desgaste y estados:** Gestionar dinámicamente el estado operativo del camión (**Operativo** / **Requiere Revisión**) a medida que suma recorridos. El estado es el encargado de determinar el costo de traslado y de gestionar el comportamiento al viajar.
 * **Mantenimiento preventivo:** Permitir enviar el camión al taller de mantenimiento para restaurar su estado a **Operativo** y reiniciar su contador de desgaste.
 * **Manejo de errores:** Rechazar los intentos de viajar con una distancia menor o igual a `0` mediante una excepción dentro de la familia `TransporteException`.
 * **Restricción de diseño:** Los estados operativos **no deben modelarse mediante enumerativos (`enum`), constantes ni variables booleanas**; el comportamiento variable según el estado debe resolverse mediante composición y delegación polimórfica.
@@ -153,9 +153,13 @@ Se utiliza un **Camión con Semirremolque** nuevo (en estado **Operativo**) que 
 
 Probar la siguiente secuencia de viajes y mantenimiento:
 1. Antes de viajar, se consulta el costo de traslado para `100 km`: **$122.000** (`100 * 1.200 + 50 * 40`).
-2. Realiza un primer viaje de `400 km`. Acumula `400 km` de desgaste y sigue **Operativo**.
+2. Realiza un primer viaje de `400 km`. Acumula `400 km` de desgaste y sigue **Operativo** (el costo para `100 km` sigue siendo **$122.000**).
 3. Realiza un segundo viaje de `450 km`. Acumula `850 km` de desgaste y sigue **Operativo**.
 4. Realiza un tercer viaje de `300 km`. Al alcanzar `1.150 km` acumulados (superando el límite de `1.000 km`), pasa automáticamente a estado **Requiere Revisión**.
 5. Estando en **Requiere Revisión**, se consulta el costo de un traslado de `100 km`: debido al recargo del 15%, es **$140.300** (`122.000 * 1.15`).
 6. Intenta realizar un viaje de `0 km` (o negativo) y no puede (se rechaza por distancia inválida).
 7. Se envía el camión al taller de mantenimiento. Vuelve a estado **Operativo** con `0 km` de desgaste acumulado. Se consulta el costo de un traslado de `100 km`: vuelve a ser **$122.000**, sin recargo.
+
+Sobre la **Barcaza Fluvial** (con `DRY-001` de `20 tn` cargado):
+1. Realiza un viaje de `2.000 km`. No acumula desgaste ni cambia de estado.
+2. Se consulta el costo de traslado para `100 km`: sigue siendo **$80.400** (`80.000 + 20 * 20`), sin recargos.
