@@ -73,7 +73,7 @@ Aunque un camión y una barcaza son completamente diferentes en su naturaleza, s
 * **Compatibilidad:** no admite contenedores refrigerados.
 * **Costo de traslado:** **$1.200** por kilómetro recorrido + **$50** por cada tonelada transportada por kilómetro:
 
-$$\text{Costo} = \text{Distancia} \times (1.200 + 50 \times \text{Peso Total})$$
+$$\text{Costo} = \text{Distancia} \times 1.200 + (50 \times \text{Peso Total})$$
 
 ### 2.2: Barcaza Fluvial (Hidrovía Paraná-Paraguay)
 A diferencia del camión, la embarcación no tiene límite por cantidad de unidades ni restricciones de frío, operando únicamente por tonelaje total de desplazamiento.
