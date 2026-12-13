@@ -35,12 +35,12 @@ public abstract class TransporteTerrestre implements UnidadDeTransporte{
             throw new TransporteException.PesoException("SE supera el peso permitido");
 
         }
-        if(!admitoRefrigerado()){
+        if(!admitoContenedor(contenedor)){
             throw new TransporteException.RefrigeradoException("No admito refrigerados");
         }
     }
 
-    public abstract boolean admitoRefrigerado();
+    public abstract boolean admitoContenedor(Contenedor contenedor);
 
 
     private boolean superaPesoMaximo(Contenedor contenedor) {

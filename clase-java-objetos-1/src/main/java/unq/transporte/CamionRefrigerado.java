@@ -1,5 +1,6 @@
 package unq.transporte;
 
+import unq.contenedor.Contenedor;
 import unq.contenedor.ContenedorReefeer;
 
 public class CamionRefrigerado extends TransporteTerrestre{
@@ -12,7 +13,7 @@ public class CamionRefrigerado extends TransporteTerrestre{
     }
 
     @Override
-    public boolean admitoRefrigerado() {
+    public boolean admitoContenedor(Contenedor contenedor) {
         return true;
     }
 
