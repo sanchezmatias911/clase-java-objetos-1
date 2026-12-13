@@ -28,7 +28,7 @@ public class BarcazaFluvial implements UnidadTransporte{
     }
 
     private boolean superaPesoMaximo(Contenedor contenedor) {
-        return pesoTotal() + contenedor.pesoTotal() <= TONELAJE_MAXIMO;
+        return pesoTotal() + contenedor.pesoTotal() >= TONELAJE_MAXIMO;
     }
 
 
@@ -46,7 +46,7 @@ public class BarcazaFluvial implements UnidadTransporte{
 
     @Override
     public double costoTraslado(double kilometros) {
-        return TARIFA_BASE * costoPorToneladas();
+        return TARIFA_BASE + costoPorToneladas();
     }
 
     private double costoPorToneladas() {

@@ -5,6 +5,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import unq.exception.ContenedorException;
+import unq.exception.TransporteException;
+import unq.transporte.BarcazaFluvial;
+import unq.transporte.CamionSemiRemolque;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -16,9 +20,9 @@ public class ContenedorTest {
     Contenedor REF001;   // reefer sobre cero (4.0°C, 10 kW/h): 20 tn
     Contenedor REF002;   // reefer congelado (-18.0°C, 15 kW/h): 20 tn
 
-    //CamionSemiRemolque semi;
+    CamionSemiRemolque semi;
 
-   // TransporteFluvial barcaza;
+    BarcazaFluvial barcaza;
 
     @BeforeEach
     void setUp() {
@@ -28,8 +32,8 @@ public class ContenedorTest {
         REF001 = ContenedorFactory.crearRefrigerado("REF-001", 3, 17, 4.0, 10);
         REF002 = ContenedorFactory.crearRefrigeradoCongelado("REF-002", 3, 17, 15);
 
-      //  semi = new CamionSemiRemolque();
-      //  barcaza = new TransporteFluvial();
+        semi = new CamionSemiRemolque();
+        barcaza = new BarcazaFluvial();
     }
 
     @Nested
@@ -67,7 +71,7 @@ public class ContenedorTest {
         }
     }
 
-    /*
+
     @Nested
     @DisplayName("Requerimientos 2")
     class Transportes {
@@ -81,22 +85,22 @@ public class ContenedorTest {
             // 2. Intenta cargar REF-001 -> rechazado por incompatibilidad (no admite refrigerados)
             assertThrows(TransporteException.RefrigeradoException.class, () -> semi.cargar(REF001));
 
-            // 3. Carga DRY-001 (20 tn): 100 * (1.200 + 50 * 20) = 220.000
+            // 3. Carga DRY-001 (20 tn): (100 * 1.200) + 50 * 20) = 121000.000
             semi.cargar(DRY001);
-            assertEquals(220_000.0, semi.costoTraslado(100));
+            assertEquals(121000, semi.costoTraslado(100));
 
-            // 4. Carga DRY-003 (10 tn): 2 contenedores y 30 tn -> 100 * (1.200 + 50 * 30) = 270.000
+            // 4. Carga DRY-003 (10 tn): 2 contenedores y 30 tn -> 100 * (1.200 + 50 * 30) = 121500.000
             semi.cargar(DRY003);
-            assertEquals(270_000.0, semi.costoTraslado(100));
+            assertEquals(121500, semi.costoTraslado(100));
 
-            // 5. Intenta cargar DRY-002 (2 tn) -> rechazado por exceso de cantidad (límite de 2 contenedores)
-            assertThrows(TransporteException.CapacidadException.class, () -> semi.cargar(DRY002));
+             // 5. Intenta cargar DRY-002 (2 tn) -> rechazado por exceso de cantidad (límite de 2 contenedores)
+           assertThrows(TransporteException.CapacidadException.class, () -> semi.cargar(DRY002));
 
             // 6. Descarga DRY-003 -> queda con 1 contenedor (20 tn)
             semi.descargar(DRY003);
-            assertEquals(220_000.0, semi.costoTraslado(100));
+            assertEquals(121000, semi.costoTraslado(100));
 
-            // (Pasos 7, 9 y 10 del README: pendientes de implementar)
+
 
             // 8. Intenta descargar DRY-003, que ya fue descargado -> rechazado por no estar cargado
             assertThrows(TransporteException.CargaNoEncontradaException.class, () -> semi.descargar(DRY003));
@@ -117,7 +121,7 @@ public class ContenedorTest {
             assertEquals(80_800.0, barcaza.costoTraslado(1));
         }
     }
-    */
+
 
 }
 

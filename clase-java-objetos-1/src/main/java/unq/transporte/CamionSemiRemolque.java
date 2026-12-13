@@ -29,6 +29,17 @@ public class CamionSemiRemolque implements UnidadTransporte{
         if(esRegrigerado(contenedor)){
             throw new TransporteException.RefrigeradoException("Nop admito refrigerados");
         }
+        if(superaCapacidad(contenedor)){
+            throw  new TransporteException.CapacidadException("Supera la capacidad ");
+        }
+    }
+
+    private boolean superaCapacidad(Contenedor contenedor) {
+        return (cantidadContenedores() + 1) > CAPACIDAD_MAXIMA;
+    }
+
+    private double cantidadContenedores() {
+        return carga.size();
     }
 
     private boolean esRegrigerado(Contenedor contenedor) {

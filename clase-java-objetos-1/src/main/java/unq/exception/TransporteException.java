@@ -22,6 +22,12 @@ public abstract class TransporteException extends RuntimeException {
     }
   }
 
+  public static class CapacidadException extends TransporteException {
+    public CapacidadException(String message) {
+      super(message);
+    }
+  }
+
 
 }
 
