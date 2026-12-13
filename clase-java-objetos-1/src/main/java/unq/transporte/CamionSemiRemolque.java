@@ -13,11 +13,14 @@ public class CamionSemiRemolque implements UnidadTransporte{
     final double CAPACIDAD_MAXIMA = 2;
     final double TONELAJE_MAXIMO=45;
     final double COSTO_KILOMETRO = 1200;
+    EstadoTransporte estadoTransporte;
+    double kilometrosAcumulados;
 
     Set<Contenedor> carga;
 
     public CamionSemiRemolque() {
         carga = new HashSet<>();
+        estadoTransporte= new Operativo();
     }
 
     public void cargar(Contenedor contenedor){
@@ -56,8 +59,22 @@ public class CamionSemiRemolque implements UnidadTransporte{
 
 
     public double costoTraslado(double kilometros){
+        return estadoTransporte.costoTraslado(this,kilometros);
+    }
+
+    public double costoBaseTraslado(double kilometros){
         return costoPorKilometros(kilometros) + costoPorToneladas();
     }
+
+    @Override
+    public void viajar(double kilometros) {
+        if(kilometros<=0){
+            throw new TransporteException.DistanciaInvalidaException("Distancia invalida");
+        }
+        estadoTransporte.viajar(this,kilometros);
+    }
+
+
 
     private double costoPorToneladas() {
         return COSTO_TONELADA * pesoTotal();
@@ -71,5 +88,22 @@ public class CamionSemiRemolque implements UnidadTransporte{
     private double pesoTotal() {
         return carga.stream().mapToDouble(Contenedor::pesoTotal).sum();
 
+    }
+
+    public void sumarKilometros(double kilometros) {
+        kilometrosAcumulados+=kilometros;
+    }
+
+    public double kilometrosAcumulados() {
+        return this.kilometrosAcumulados;
+    }
+
+    public void requerirRevision() {
+        estadoTransporte = new RequiereRevision();
+    }
+
+    public void irATaller() {
+        kilometrosAcumulados=0;
+        estadoTransporte = new Operativo();
     }
 }

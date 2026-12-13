@@ -27,6 +27,11 @@ public abstract class TransporteException extends RuntimeException {
       super(message);
     }
   }
+  public static class DistanciaInvalidaException extends TransporteException {
+    public DistanciaInvalidaException(String message) {
+      super(message);
+    }
+  }
 
 
 }

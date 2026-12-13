@@ -121,7 +121,54 @@ public class ContenedorTest {
             assertEquals(80_800.0, barcaza.costoTraslado(1));
         }
     }
+    @Nested
+    @DisplayName("Requerimientos 3")
+    class ViajesYMantenimiento {
 
+        @BeforeEach
+        void cargarCamion() {
+            semi.cargar(DRY001);
+        }
+
+        @Test
+        @DisplayName("Ciclo de desgaste, recargo por revisión y mantenimiento")
+        void testCicloEstadosCamion() {
+            // 1. Operativo: 100 * 1.200 + 50 * 20 = 121.000
+            assertEquals(121000, semi.costoTraslado(100));
+
+            // 2. Primer viaje: 400 km (acumula 400 km, sigue Operativo)
+            semi.viajar(400);
+            assertEquals(121000, semi.costoTraslado(100));
+
+            // 3. Segundo viaje: 450 km (acumula 850 km, sigue Operativo)
+            semi.viajar(450);
+            assertEquals(121000, semi.costoTraslado(100));
+
+            // 4. Tercer viaje: 300 km (acumula 1.150 km -> supera 1.000 km -> pasa a Requiere Revisión)
+            semi.viajar(300);
+
+            // 5. En Requiere Revisión: recargo del 15% -> 121.000 * 1.15 = 139.150
+            assertEquals(139150.0, semi.costoTraslado(100));
+
+            // 6. Distancia inválida (0 o negativa) -> lanza excepción
+            assertThrows(TransporteException.DistanciaInvalidaException.class, () -> semi.viajar(0));
+            assertThrows(TransporteException.DistanciaInvalidaException.class, () -> semi.viajar(-50));
+
+            // 7. Va a taller: vuelve a Operativo con 0 km acumulados y sin recargo
+            semi.irATaller();
+            assertEquals(121000.0, semi.costoTraslado(100));
+        }
+
+        @Test
+        @DisplayName("La barcaza viaja sin desgaste ni recargos")
+        void testViajeBarcaza() {
+            barcaza.cargar(DRY001); // 20 tn
+            barcaza.viajar(2000);   // No acumula desgaste ni cambia de estado
+
+            // Sigue cobrando lo mismo: 80.000 + (20 * 20) = 80.400
+            assertEquals(80400.0, barcaza.costoTraslado(100));
+        }
+    }
 
 }
 

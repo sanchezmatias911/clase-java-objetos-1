@@ -49,6 +49,13 @@ public class BarcazaFluvial implements UnidadTransporte{
         return TARIFA_BASE + costoPorToneladas();
     }
 
+    @Override
+    public void viajar(double kilometros) {
+        if(kilometros<0){
+            throw new TransporteException.DistanciaInvalidaException("Distancia invalida");
+        }
+    }
+
     private double costoPorToneladas() {
         return pesoTotal() * COSTO_POR_TONELADA;
     }
