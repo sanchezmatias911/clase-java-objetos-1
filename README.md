@@ -66,14 +66,14 @@ Los contenedores trabajan bajo una tarifa base diaria de **$10.000**, un costo p
 
 Para sacar los contenedores del puerto hacia los centros de distribución, la empresa opera con medios de transporte de distinta naturaleza: vehículos terrestres y embarcaciones fluviales.
 
-Aunque un camión y una barcaza son completamente diferentes en su naturaleza, su mecánica, sus restricciones y sus tarifas, desde la operación logística ambos cumplen exactamente el mismo rol y deben poder tratarse de manera uniforme: cargar y descargar contenedores, consultar la carga, verificar viabilidad y cotizar el costo de traslado para una distancia determinada (en kilómetros).
+Aunque un camión y una barcaza son completamente diferentes en su naturaleza, su mecánica, sus restricciones y sus tarifas, desde la operación logística ambos cumplen exactamente el mismo rol y deben poder tratarse de manera uniforme: cargar y descargar contenedores, y cotizar el costo de traslado para una distancia determinada (en kilómetros).
 
 ### 2.1: Camión con Semirremolque (Transporte Terrestre)
 * **Capacidad:** hasta **2 contenedores** y **45 toneladas** máximas.
 * **Compatibilidad:** no admite contenedores refrigerados.
-* **Costo de traslado:** **$1.200** por kilómetro recorrido + **$50** por cada tonelada transportada por kilómetro:
+* **Costo de traslado:** **$1.200** por kilómetro recorrido + **$50** por cada tonelada transportada:
 
-$$\text{Costo} = \text{Distancia} \times 1.200 + (50 \times \text{Peso Total})$$
+$$\text{Costo} = (\text{Distancia} \times 1.200) + (50 \times \text{Peso Total})$$
 
 ### 2.2: Barcaza Fluvial (Hidrovía Paraná-Paraguay)
 A diferencia del camión, la embarcación no tiene límite por cantidad de unidades ni restricciones de frío, operando únicamente por tonelaje total de desplazamiento.
@@ -99,16 +99,13 @@ A diferencia del camión, la embarcación no tiene límite por cantidad de unida
 Se utilizan los contenedores de la etapa anterior (`DRY-001` de `20 tn`, `DRY-002` vacío de `2 tn`, `REF-001` de `20 tn` y `REF-002` de `20 tn`), junto con un contenedor estándar liviano `DRY-003` de tara `2 tn` y carga `8 tn` (peso total `10 tn`). Se dispone de un **Camión con Semirremolque** y una **Barcaza Fluvial**.
 
 **Secuencia sobre el Camión con Semirremolque** (máximo 2 contenedores y 45 tn, sin refrigeración):
-1. Estando vacío, se consulta el costo de traslado por `100 km`: resulta en **$120.000** (`100 * (1.200 + 50 * 0)`).
+1. Estando vacío, se consulta el costo de traslado por `100 km`: resulta en **$120.000** (`100 * 1.200 + 50 * 0`).
 2. Intenta cargar `REF-001`. No puede (se rechaza por carga incompatible).
-3. Carga `DRY-001` (`20 tn`). Puede. El costo de traslado para `100 km` pasa a ser **$220.000** (`100 * (1.200 + 50 * 20)`).
-4. Carga `DRY-003` (`10 tn`). Puede (2 contenedores y 30 tn). El costo para `100 km` pasa a ser **$270.000** (`100 * (1.200 + 50 * 30)`).
+3. Carga `DRY-001` (`20 tn`). Puede. El costo de traslado para `100 km` pasa a ser **$121.000** (`100 * 1.200 + 50 * 20`).
+4. Carga `DRY-003` (`10 tn`). Puede (2 contenedores y 30 tn). El costo para `100 km` pasa a ser **$121.500** (`100 * 1.200 + 50 * 30`).
 5. Intenta cargar `DRY-002` (`2 tn`). No puede (se rechaza por exceso de cantidad de contenedores).
-6. Descarga `DRY-003`. El camión queda con 1 contenedor (`20 tn`) y el costo para `100 km` vuelve a **$220.000**.
-7. Intenta cargar nuevamente `DRY-001`. No puede (contenedor ya cargado).
-8. Intenta descargar `DRY-003`. No puede (contenedor no cargado).
-9. Consulta los contenedores cargados: solo está `DRY-001`, y no es posible alterar la carga del camión a través del resultado.
-10. Consulta si puede cargar `DRY-002`: **sí**. Consulta si puede cargar `REF-001`: **no**. Consulta si puede cargar `DRY-001`: **no**. Ninguna de estas consultas modifica la carga ni lanza errores.
+6. Descarga `DRY-003`. El camión queda con 1 contenedor (`20 tn`) y el costo para `100 km` vuelve a **$121.000**.
+7. Intenta descargar `DRY-003`. No puede (contenedor no cargado).
 
 **Secuencia sobre la Barcaza Fluvial** (máximo 500 tn, sin límite de contenedores):
 1. Carga `DRY-001` (`20 tn`) y `REF-002` (`20 tn`). Puede (peso total `40 tn`).
@@ -119,7 +116,7 @@ Se utilizan los contenedores de la etapa anterior (`DRY-001` de `20 tn`, `DRY-00
 
 ## Etapa 3: Viajes, Desgaste y Mantenimiento
 
-Ahora que las unidades de transporte pueden cargarse y cotizar sus recorridos, necesitamos incorporar la operación de **realizar viajes** (indicando la distancia en kilómetros a recorrer). 
+Ahora que las unidades de transporte pueden cargarse y cotizar sus recorridos, necesitamos incorporar la operación de **realizar viajes** (indicando la distancia en kilómetros a recorrer). Esta operación únicamente registra el recorrido realizado, sin cobrar ni devolver un costo; el costo de traslado sigue siendo solo una consulta.
 
 A medida que realiza viajes, el camión acumula desgaste y atraviesa dos **estados operativos** que determinan cuál es su costo de traslado:
 
@@ -142,6 +139,8 @@ La **Barcaza Fluvial** no atraviesa estados operativos: siempre opera sin recarg
 * **Ejecución de viajes:** Permitir que cualquier unidad realice un viaje por una distancia dada (en kilómetros), validando que la distancia sea mayor a `0`.
 * **Ciclo de desgaste y estados:** Gestionar dinámicamente el estado operativo del camión (**Operativo** / **Requiere Revisión**) a medida que suma recorridos. El estado es el encargado de determinar el costo de traslado y de gestionar el comportamiento al viajar.
 * **Mantenimiento preventivo:** Permitir enviar el camión al taller de mantenimiento para restaurar su estado a **Operativo** y reiniciar su contador de desgaste.
+* **Manejo de errores:** Rechazar los intentos de viajar con una distancia menor o igual a `0` mediante una excepción dentro de la familia `TransporteException`.
+* **Restricción de diseño:** Los estados operativos **no deben modelarse mediante enumerativos (`enum`), constantes ni variables booleanas**; el comportamiento variable según el estado debe resolverse mediante composición y delegación polimórfica.
 
 ### Escenario de prueba Etapa 3
 
