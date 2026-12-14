@@ -68,14 +68,14 @@ Para sacar los contenedores del puerto hacia los centros de distribución, la em
 
 Aunque un camión y una barcaza son completamente diferentes en su naturaleza, su mecánica, sus restricciones y sus tarifas, desde la operación logística ambos cumplen exactamente el mismo rol y deben poder tratarse de manera uniforme: cargar y descargar contenedores, y cotizar el costo de traslado para una distancia determinada (en kilómetros).
 
-### 2.1: Camión con Semirremolque (Transporte Terrestre)
+### 2.1: Camión  (Transporte Terrestre)
 * **Capacidad:** hasta **2 contenedores** y **45 toneladas** máximas.
 * **Compatibilidad:** no admite contenedores refrigerados.
 * **Costo de traslado:** **$1.200** por kilómetro recorrido + **$50** por cada tonelada transportada:
 
 $$\text{Costo} = (\text{Distancia} \times 1.200) + (50 \times \text{Peso Total})$$
 
-### 2.2: Barcaza Fluvial (Hidrovía Paraná-Paraguay)
+### 2.2: Barco (Hidrovía Paraná-Paraguay)
 A diferencia del camión, la embarcación no tiene límite por cantidad de unidades ni restricciones de frío, operando únicamente por tonelaje total de desplazamiento.
 * **Capacidad:** sin límite de cantidad de contenedores, pero hasta **500 toneladas** máximas.
 * **Compatibilidad:** admite cualquier tipo de contenedor.
@@ -96,9 +96,9 @@ A diferencia del camión, la embarcación no tiene límite por cantidad de unida
 
 ### Escenario de prueba Etapa 2
 
-Se utilizan los contenedores de la etapa anterior (`DRY-001` de `20 tn`, `DRY-002` vacío de `2 tn`, `REF-001` de `20 tn` y `REF-002` de `20 tn`), junto con un contenedor estándar liviano `DRY-003` de tara `2 tn` y carga `8 tn` (peso total `10 tn`). Se dispone de un **Camión con Semirremolque** y una **Barcaza Fluvial**.
+Se utilizan los contenedores de la etapa anterior (`DRY-001` de `20 tn`, `DRY-002` vacío de `2 tn`, `REF-001` de `20 tn` y `REF-002` de `20 tn`), junto con un contenedor estándar liviano `DRY-003` de tara `2 tn` y carga `8 tn` (peso total `10 tn`). Se dispone de un **Camión** y un **Barco**.
 
-**Secuencia sobre el Camión con Semirremolque** (máximo 2 contenedores y 45 tn, sin refrigeración):
+**Secuencia sobre el Camión** (máximo 2 contenedores y 45 tn, sin refrigeración):
 1. Estando vacío, se consulta el costo de traslado por `100 km`: resulta en **$120.000** (`100 * 1.200 + 50 * 0`).
 2. Intenta cargar `REF-001`. No puede (se rechaza por carga incompatible).
 3. Carga `DRY-001` (`20 tn`). Puede. El costo de traslado para `100 km` pasa a ser **$121.000** (`100 * 1.200 + 50 * 20`).
@@ -107,7 +107,7 @@ Se utilizan los contenedores de la etapa anterior (`DRY-001` de `20 tn`, `DRY-00
 6. Descarga `DRY-003`. El camión queda con 1 contenedor (`20 tn`) y el costo para `100 km` vuelve a **$121.000**.
 7. Intenta descargar `DRY-003`. No puede (contenedor no cargado).
 
-**Secuencia sobre la Barcaza Fluvial** (máximo 500 tn, sin límite de contenedores):
+**Secuencia sobre el Barco** (máximo 500 tn, sin límite de contenedores):
 1. Carga `DRY-001` (`20 tn`) y `REF-002` (`20 tn`). Puede (peso total `40 tn`).
 2. Consulta el costo de traslado por `300 km`: resulta en **$80.800** (`80.000 + (40 * 20)`).
 3. Consulta el costo por `1 km`: da exactamente lo mismo, **$80.800**, ya que no depende de la distancia.
@@ -132,7 +132,7 @@ En resumen:
 
 En cualquier momento, el camión puede ser enviado a **taller de mantenimiento**, lo que restablece su estado a **Operativo** y reinicia su contador de kilómetros acumulados en `0`.
 
-La **Barcaza Fluvial** no atraviesa estados operativos: siempre opera sin recargos ni desgaste.
+EL **Barco** no atraviesa estados operativos: siempre opera sin recargos ni desgaste.
 
 ### Requerimientos de la Etapa 3
 
@@ -144,7 +144,7 @@ La **Barcaza Fluvial** no atraviesa estados operativos: siempre opera sin recarg
 
 ### Escenario de prueba Etapa 3
 
-Se utiliza un **Camión con Semirremolque** nuevo (en estado **Operativo**) que ya tiene cargado el contenedor `DRY-001` (`20 tn`).
+Se utiliza un **Camión** nuevo (en estado **Operativo**) que ya tiene cargado el contenedor `DRY-001` (`20 tn`).
 
 Probar la siguiente secuencia de viajes y mantenimiento:
 1. Antes de viajar, se consulta el costo de traslado para `100 km`: **$121.000** (`100 * 1.200 + 50 * 20`).
@@ -155,6 +155,6 @@ Probar la siguiente secuencia de viajes y mantenimiento:
 6. Intenta realizar un viaje de `0 km` (o negativo) y no puede (se rechaza por distancia inválida).
 7. Se envía el camión al taller de mantenimiento. Vuelve a estado **Operativo** con `0 km` de desgaste acumulado. Se consulta el costo de un traslado de `100 km`: vuelve a ser **$121.000**, sin recargo.
 
-Sobre la **Barcaza Fluvial** (con `DRY-001` de `20 tn` cargado):
+Sobre el **Barco** (con `DRY-001` de `20 tn` cargado):
 1. Realiza un viaje de `2.000 km`. No acumula desgaste ni cambia de estado.
 2. Se consulta el costo de traslado para `100 km`: sigue siendo **$80.400** (`80.000 + 20 * 20`), sin recargos.
