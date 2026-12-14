@@ -10,9 +10,10 @@ import java.util.Set;
 public class CamionSemiRemolque implements UnidadTransporte{
 
     private  final double COSTO_TONELADA = 50;
-    final double CAPACIDAD_MAXIMA = 2;
-    final double TONELAJE_MAXIMO=45;
-    final double COSTO_KILOMETRO = 1200;
+    protected final double CAPACIDAD_MAXIMA = 2;
+    protected final double TONELAJE_MAXIMO=45;
+    protected final double COSTO_KILOMETRO = 1200;
+
     EstadoTransporte estadoTransporte;
     double kilometrosAcumulados;
 
@@ -53,7 +54,6 @@ public class CamionSemiRemolque implements UnidadTransporte{
         if(!carga.remove(contenedor)) {
             throw new TransporteException.CargaNoEncontradaException("No tengo cargado este conteiner");
         }
-
 
     }
 

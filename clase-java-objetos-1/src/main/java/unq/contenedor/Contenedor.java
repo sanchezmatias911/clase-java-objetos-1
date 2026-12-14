@@ -10,6 +10,7 @@ public abstract class Contenedor {
     private final double TARIFA_BASE = 10000;
     private final double PESO_POR_TONELADA = 1500;
     private final double TONELAJE_MAXIMO = 30;
+    
     public Contenedor(String codigo, double tara, double pesoCarga) {
         validarContenedor(tara,pesoCarga);
         this.codigo = codigo;
